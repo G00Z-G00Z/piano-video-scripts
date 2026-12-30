@@ -1,0 +1,16 @@
+.git
+.venv
+.env
+secrets
+**/client_secret*.json
+**/*token*.json
+output
+**/__pycache__
+**/*.mid
+**/*.midi
+**/*.wav
+**/*.mp3
+**/*.flac
+**/*.m4a
+**/*.mp4
+**/*.sf2
