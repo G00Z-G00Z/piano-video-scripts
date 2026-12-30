@@ -1,0 +1,21 @@
+# Valores por defecto del canal. Cada pieza puede sobrescribirlos con su publish.toml
+# (todos menos pianist). Ver docs/youtube.md
+
+pianist = ""  # quién toca; "" quita las líneas y etiquetas que usan {pianist}
+
+# "private", "unlisted" o "public". Es "public" porque `publish` muestra lo que va a subir
+# y pide confirmación antes (--yes la omite).
+privacy = "public"
+language = "es"
+# En estos textos se puede usar {title}, {composer} y {pianist}.
+title = "{title} — {composer}"
+description = """
+{title}, de {composer}.
+Interpretación al piano de {pianist}.
+
+#piano #músicaclásica"""
+tags = ["piano", "música clásica", "classical piano", "{composer}", "{title}"]
+category = "10"  # Música
+made_for_kids = false
+notify_subscribers = true
+# thumbnail = "miniatura.jpg"  # jpg o png de hasta 2 MB, relativa a este archivo

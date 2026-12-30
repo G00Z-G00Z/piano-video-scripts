@@ -1,0 +1,31 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+
+# Virtual environments
+.venv
+
+# Secretos y archivos locales
+.env
+secrets/*
+!secrets/.gitkeep
+client_secret*.json
+*token*.json
+output/*
+!output/.gitkeep
+
+# Grabaciones y videos (nunca en git)
+*.mid
+*.midi
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.mp4
+*.sf2
+.claude/settings.local.json
