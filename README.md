@@ -23,7 +23,7 @@ uv run piano-scripts upload arabesque    # lo muestra, pregunta y sube a Drive
 ```
 
 - `render arabesque --preview 20` saca el cuadro del segundo 20. Cualquier otro argumento llega tal cual a `piano-video` (`--speed 0.4`, `--audio synth`).
-- `upload arabesque --to youtube` sube a YouTube como privado. [Más opciones](docs/youtube.md).
+- `upload arabesque --to youtube` sube a YouTube como público y a la lista «Mi camino en el piano», según `config/publish.toml`; pregunta antes. [Más opciones](docs/youtube.md).
 - `background arabesque --colors "#101a3c,#0f4c5c"` genera un fondo y dice qué poner en `piece.toml`.
 
 ## Qué hay

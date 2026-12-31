@@ -5,7 +5,7 @@
 drive_folder = "piano-videos"
 
 # Lo demás es para YouTube.
-privacy = "private"  # "private", "unlisted" o "public"
+privacy = "public"  # "private", "unlisted" o "public"; upload siempre pregunta antes
 language = "es"
 # En estos textos se puede usar {title}, {composer} y {pianist}.
 title = "{title} — {composer}"
@@ -19,6 +19,6 @@ category = "10"  # Música
 made_for_kids = false
 notify_subscribers = true
 # Lista de reproducción de tu canal, por su nombre. Ya debe existir. "" es ninguna.
-playlist = ""
+playlist = "Mi camino en el piano"
 # Si no pones nada y existe output/<pieza>/<pieza>.jpg, esa es la miniatura.
 # thumbnail = "miniatura.jpg"  # jpg o png de hasta 2 MB, relativa a este archivo

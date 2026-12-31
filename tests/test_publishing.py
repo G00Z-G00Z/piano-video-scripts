@@ -39,7 +39,7 @@ class FakeYouTube:
         self.listed, self.playlist_error = [], False
 
     def find_playlist(self, title):
-        if title != "Clásicos":
+        if title not in ("Clásicos", "Mi camino en el piano"):
             raise PublishError("no hay una lista")
         return "PL1"
 
@@ -98,7 +98,8 @@ def test_tags_with_spaces_count_quotes():
 def test_the_repo_settings_and_piece_are_valid():
     assert pianist(ROOT / "config" / "channel.toml") == "Eduardo Gómez"
     piece = load_piece(ROOT / "pieces" / "arabesque", DEFAULTS)
-    assert (piece.title, piece.publish.privacy) == ("Arabesque", "private")
+    assert (piece.title, piece.publish.privacy) == ("Arabesque", "public")
+    assert piece.publish.playlist == "Mi camino en el piano"
     build_metadata(piece.publish, piece.title, piece.composer, "Eduardo Gómez")
 
 
@@ -216,11 +217,11 @@ def test_yes_uploads_to_drive_by_default(tmp_path, monkeypatch, capsys, answer):
         assert shown in out
 
 
-def test_youtube_shows_what_it_sends_and_is_private(tmp_path, monkeypatch, capsys):
+def test_youtube_shows_what_it_sends(tmp_path, monkeypatch, capsys):
     code, built = run_upload(tmp_path, monkeypatch, Terminal("s\n"), "--to", "youtube")
     assert code == 0 and isinstance(built[0], FakeYouTube)
     out = capsys.readouterr().out
-    for shown in ("título: T — C", "Eduardo Gómez", "etiquetas: piano", "privacidad: private", "lista de reproducción: ninguna"):
+    for shown in ("título: T — C", "Eduardo Gómez", "etiquetas: piano", "privacidad: public", "lista de reproducción: Mi camino"):
         assert shown in out
 
 
