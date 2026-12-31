@@ -1,0 +1,24 @@
+# Text approved by Edu on 2026-12-31.
+# Solo lo que cambia respecto a config/publish.toml.
+title = "{title} — {composer} (Op. 100 n.º 15)"
+description = """
+{title}, de {composer}: una tormenta en do menor, un claro de calma en do mayor y un final épico.
+
+Es la n.º 15 de los 25 estudios fáciles y progresivos, Op. 100, publicados en París en 1851. Una balada también es un relato en verso, así que imagina tu propia historia mientras escuchas.
+
+Elegí esta pieza porque me emociona el contraste de energía entre sus partes. Lo que más me costó fueron las semicorcheas de la mano izquierda al principio, y en general es una pieza rápida para mi nivel. Fue un buen reto.
+
+0:00 La tormenta (do menor)
+0:31 La calma (do mayor)
+1:06 Vuelve la tormenta
+1:29 Coda
+
+Interpretación al piano de {pianist}.
+
+Fuentes:
+https://imslp.org/wiki/25_%C3%89tudes_faciles_et_progressives%2C_Op.100_(Burgm%C3%BCller%2C_Friedrich)
+https://en.wikipedia.org/wiki/Ballade_(classical_music)
+
+#piano #músicaclásica #Burgmüller"""
+tags = ["piano", "classicalpiano"]
+youtube_url = "https://youtu.be/j-PbdWLBBFg"

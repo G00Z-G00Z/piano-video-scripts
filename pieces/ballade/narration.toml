@@ -1,0 +1,79 @@
+# Text approved by Edu on 2026-12-31.
+# start/end: seconds of the piece (0 = first note; negative = before it). Sources: notas.md
+
+[[card]]
+start = -3.0
+end = 3.8
+side = "left"
+es = "Imagina una noche sin luna. El viento golpea la ventana y algo se acerca."
+en = "Imagine a moonless night. Wind beats at the window, and something draws near."
+
+[[card]]
+start = 4.4
+end = 11.4
+side = "left"
+es = "Escucha la mano izquierda: semicorcheas graves y veloces, como un trueno que se arrastra."
+en = "Listen to the left hand: low, racing sixteenth notes, like thunder creeping closer."
+
+[[card]]
+start = 12.0
+end = 19.5
+side = "left"
+es = "Esa tormenta fue lo que más me costó: pide una mano izquierda virtuosa que todavía no tengo."
+en = "That storm was my hardest challenge: it asks for a virtuoso left hand I don't have yet."
+
+[[card]]
+start = 20.0
+end = 24.3
+side = "left"
+es = "Acordes solos, como relámpagos. Y luego, silencio."
+en = "Lone chords, like lightning. And then, silence."
+
+[[card]]
+start = 25.0
+end = 32.5
+side = "left"
+es = "De pronto se abre el cielo: do mayor. La mano derecha canta una melodía más suave."
+en = "Suddenly the sky opens: C major. The right hand sings a gentler melody."
+
+[[card]]
+start = 33.5
+end = 41.5
+side = "left"
+es = "La balada también es un relato en verso: en una de Goethe, un ser sobrenatural acecha en la noche."
+en = "A ballad is also a story in verse: in one by Goethe, a supernatural being stalks the night."
+
+[[card]]
+start = 42.5
+end = 50.2
+side = "left"
+es = "En el París donde Chopin terminó su primera balada, Burgmüller publicó esta en 1851."
+en = "In the same Paris where Chopin finished his first ballade, Burgmüller published this one in 1851."
+
+[[card]]
+start = 51.4
+end = 59.2
+side = "left"
+es = "El aire se vuelve pesado. La música casi se detiene: la tormenta está por volver."
+en = "The air grows heavy. The music almost stops: the storm is about to return."
+
+[[card]]
+start = 61.0
+end = 69.5
+side = "left"
+es = "Y vuelve con toda su furia. Elegí esta pieza por ese contraste de energía: me emociona mucho."
+en = "And back it comes in full fury. I chose this piece for that contrast of energy: it moves me deeply."
+
+[[card]]
+start = 71.0
+end = 79.5
+side = "left"
+es = "Fíjate en las dinámicas: entre el susurro y el estruendo nace la emoción."
+en = "Notice the dynamics: between the whisper and the roar, emotion is born."
+
+[[card]]
+start = 82.5
+end = 90.4
+side = "left"
+es = "Coda: las dos manos se unen en el motivo del inicio y suben, acorde tras acorde, a un final épico."
+en = "Coda: both hands join in the opening motif, then climb, chord after chord, to an epic ending."

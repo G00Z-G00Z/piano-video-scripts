@@ -1,0 +1,24 @@
+[piece]
+title = "Ballade"
+composer = "Friedrich Burgmüller"
+midi = "recording.mid"      # no va en git
+score = "score.musicxml"    # solo dice qué mano toca cada nota
+
+[audio]
+source = "file"
+file = "recording.wav"      # no va en git
+
+[style]
+background = "background.jpg"
+
+[style.hands]
+left = "#a45cff"
+right = "#bff3ff"
+split = "pitch"             # manda la partitura; por altura solo si una nota no empareja
+
+[style.text]
+color = "#f3f0ff"
+accent = "#c9b3ff"
+
+[style.visualizer]
+particles-count = 160       # ambiente vivo
