@@ -1,6 +1,6 @@
 # Especificación: datos del video en YouTube
 
-**Creada**: 2026-12-31 | **Estado**: implementada, sin probar contra YouTube
+**Creada**: 2026-12-31 | **Estado**: implementada; probada el 2026-12-31 con una subida privada (lista y miniatura incluidas)
 
 **Origen**: Edu (2026-12-31): configurar título, descripción, miniatura, lista de reproducción y si el video es público. Amplía la [spec 001](../001-drive-a-youtube/spec.md); las claves están en el [contrato](../001-drive-a-youtube/contracts/publish-toml.md).
 

@@ -1,6 +1,6 @@
 # Especificación: scripts del canal
 
-**Creada**: 2026-12-30 | **Estado**: implementada, sin probar contra Google
+**Creada**: 2026-12-30 | **Estado**: implementada y probada con Drive y YouTube
 
 **Origen**: Edu: este repo es personal (no se instala). Guarda guiones y configuración de cada partitura, usa la CLI de video, y tiene utilidades para bajar de Drive (opcional), generar cosas comunes como fondos, y subir a Drive o YouTube. Aquí hay más libertad de procesamiento. Más adelante el flujo pasará a n8n o a una rutina de Claude.
 

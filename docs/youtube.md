@@ -38,5 +38,5 @@ Con `--dry-run` ves el resultado sin subir nada. La miniatura es `output/<pieza>
 
 ## Límites de Google
 
-- Los videos subidos por API desde proyectos sin auditar [ya no deberían quedar bloqueados como privados](https://developers.google.com/youtube/v3/revision_history); la primera subida real lo confirma. Si YouTube aplica otra privacidad que la pedida, el programa avisa.
+- Los videos subidos por API desde proyectos sin auditar [ya no quedan bloqueados como privados](https://developers.google.com/youtube/v3/revision_history) (comprobado: se pudieron hacer públicos). Si YouTube aplica otra privacidad que la pedida, el programa avisa.
 - Hay una cuota diaria de subidas por proyecto. Si se corta una subida, revisa YouTube Studio o Drive antes de repetir.
