@@ -4,7 +4,7 @@
 
 ### I. No genera video
 
-Usa la [CLI de video](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/claude/project-thread-v0tq13/specs/002-cli-instalable/spec.md). No instala ffmpeg ni MIDIVisualizer por su cuenta ni copia su lógica.
+Usa la [CLI de video](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/main/specs/002-cli-instalable/spec.md). No instala ffmpeg ni MIDIVisualizer por su cuenta ni copia su lógica.
 
 ### II. Repetir es seguro
 
