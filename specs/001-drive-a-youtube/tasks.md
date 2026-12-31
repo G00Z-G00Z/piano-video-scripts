@@ -1,6 +1,6 @@
 # Tareas: de Drive a YouTube
 
-**Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md). Depende de la [CLI instalable](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/claude/project-thread-v0tq13/specs/002-cli-instalable/tasks.md), salvo T001 a T004.
+**Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md). Depende de la [CLI instalable](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/main/specs/002-cli-instalable/tasks.md), salvo T001 a T004.
 
 ## Preparación
 
@@ -8,7 +8,7 @@
 - [ ] T002 Crear el proyecto de Google Cloud y el cliente OAuth (Edu)
 - [x] T003 Traer el código de subida del PR #1 con sus pruebas (`auth` y `publish`)
 - [x] T015 `publish` pide confirmación y sube como público (FR-005, FR-010)
-- [ ] T016 Repuntar a `main` los enlaces al pipeline cuando sus specs estén ahí
+- [x] T016 Repuntar a `main` los enlaces al pipeline cuando sus specs estén ahí
 - [ ] T004 Primera subida real con un video que Edu ya aprobó, para confirmar que queda público
 
 ## Historia 1 (P1)

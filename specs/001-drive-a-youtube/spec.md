@@ -2,7 +2,7 @@
 
 **Creada**: 2026-12-30 | **Estado**: `auth` y `publish` con confirmación están implementados, sin probar contra una cuenta real. Lo demás está pendiente.
 
-**Origen**: pedido de Edu, [plan](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/claude/project-thread-v0tq13/docs/plan.md), diseño de n8n y Drive, y el PR #1.
+**Origen**: pedido de Edu, [plan](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/main/docs/plan.md), diseño de n8n y Drive, y el PR #1.
 
 ## Qué vive dónde
 
@@ -12,7 +12,7 @@
 | Drive | Grabaciones (MIDI y audio) |
 | Carpeta local fuera de git | Descargas, videos, estado y credenciales |
 
-El ETL junta lo del repo con la grabación de Drive para formar la [carpeta de la pieza](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/claude/project-thread-v0tq13/specs/001-cli-de-video/contracts/carpeta-de-pieza.md).
+El ETL junta lo del repo con la grabación de Drive para formar la [carpeta de la pieza](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/main/specs/001-cli-de-video/contracts/carpeta-de-pieza.md).
 
 ## Escenarios de usuario
 
@@ -52,7 +52,7 @@ Más adelante, un cron o n8n lo llama.
 
 - **FR-001**: DEBE leer grabaciones de una carpeta de Drive (una subcarpeta por pieza) o de una carpeta local.
 - **FR-002**: DEBE detectar cambios por el contenido de los archivos, no por el nombre.
-- **FR-003**: DEBE generar el video con la [CLI de video](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/claude/project-thread-v0tq13/specs/002-cli-instalable/spec.md).
+- **FR-003**: DEBE generar el video con la [CLI de video](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/main/specs/002-cli-instalable/spec.md).
 - **FR-004**: DEBE armar título, descripción, etiquetas y miniatura desde su configuración y el [`publish.toml`](contracts/publish-toml.md) de la pieza.
 - **FR-005**: DEBE subir como `public` por defecto y avisar si YouTube aplica otra privacidad.
 - **FR-006**: DEBE anotar cada subida (identificador, enlace, hash, fecha) y no repetir el mismo archivo salvo `--again`.
