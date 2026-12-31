@@ -10,7 +10,7 @@ uv tool install "git+https://github.com/G00Z-G00Z/piano-video-pipeline@v0.3.0#su
 
 Estos scripts usan la versión [v0.3.0](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/main/docs/uso.md#instalar) de la CLI de video. Si ya tienes otra, agrega `--force` al `uv tool install` y repite `piano-video setup`.
 
-Luego [configura Google](docs/google.md). La CLI de video necesita Docker; este repo, solo `uv`.
+Luego [configura Google](docs/google.md) ([privacidad](docs/privacidad.md)). La CLI de video necesita Docker; este repo, solo `uv`.
 
 ## Uso
 
