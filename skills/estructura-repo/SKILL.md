@@ -19,6 +19,7 @@ Dos repos públicos:
 | `pieces/<pieza>/piece.toml` | Título, compositor, MIDI, audio y estilo de la pieza |
 | `pieces/<pieza>/notas.md` | Investigación con fuentes, comentarios de Edu y notas de estudio |
 | `pieces/<pieza>/narration.toml` | Tarjetas de texto del video (español e inglés) |
+| `pieces/<pieza>/drive.toml` | Nombre de la subcarpeta de Drive, si no es el de la pieza |
 | `pieces/<pieza>/publish.toml` | Solo lo que cambia al subir; `youtube_url` del video |
 | `pieces/<pieza>/SOURCE.md` | Fuente y licencia de partitura y fondo |
 | `pieces/<pieza>/recording.*` | Grabación. **Nunca en git** |

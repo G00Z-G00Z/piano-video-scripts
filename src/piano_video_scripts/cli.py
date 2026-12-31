@@ -34,7 +34,7 @@ def _parser() -> argparse.ArgumentParser:
 
     fetch = command("fetch", "baja la grabación de una pieza desde Drive")
     fetch.add_argument("--folder", help="carpeta de grabaciones en Drive (en lugar de config/local.toml)")
-    fetch.add_argument("--name", help="nombre de la subcarpeta en Drive, si no es el de la pieza")
+    fetch.add_argument("--name", help="nombre de la subcarpeta en Drive, si no es el de la pieza; queda en drive.toml")
 
     render = command("render", "genera el video con piano-video; lo que no sea --preview se le pasa tal cual")
     render.add_argument("--preview", type=float, metavar="SEG", help="solo el cuadro de ese segundo")
@@ -140,8 +140,10 @@ def _auth(args: argparse.Namespace) -> int:
 def _fetch(args: argparse.Namespace) -> int:
     piece = _piece(args.piece)
     root = toml_config.folder_id(args.folder) if args.folder else toml_config.recordings_folder(LOCAL)
-    name = args.name or piece.resolve().name
+    name = args.name or toml_config.drive_name(piece) or piece.resolve().name
     fetch_recording(Drive.connect(args.secrets), root, name, piece, warn=_warn)
+    if args.name:
+        toml_config.save_drive_name(piece, args.name)
     print(f"ok: {piece}")
     return 0
 

@@ -4,7 +4,7 @@
 
 `background.jpg` is an original storm scene: a castle on a cliff, lightning, sea and rain, inspired by the ballade as an epic poem.
 
-- Made on 2026-12-31 by Claude for this project, drawn entirely with a Python script (NumPy and Pillow, random seed 15). No photos, stock material or image-generation model were used.
+- Made on 2026-12-31 by Claude for this project, drawn entirely by [`background.py`](background.py) (NumPy and Pillow, random seed 15). No photos, stock material or image-generation model were used.
 - License: CC0.
 
 ## Score

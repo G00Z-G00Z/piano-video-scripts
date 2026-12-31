@@ -14,7 +14,7 @@ description = """
 Interpretación al piano de {pianist}.
 
 #piano #músicaclásica"""
-tags = ["piano", "música clásica", "classical piano", "{composer}", "{title}"]
+tags = ["piano", "classicalpiano"]
 category = "10"  # Música
 made_for_kids = false
 notify_subscribers = true

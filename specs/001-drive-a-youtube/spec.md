@@ -47,6 +47,7 @@
 ## Requisitos funcionales
 
 - **FR-001**: DEBE ofrecer `auth`, `fetch`, `render`, `upload` y `background`, sobre una pieza por llamada.
+- **FR-001a**: `fetch --name` DEBE recordar el nombre de la subcarpeta de Drive en `drive.toml` de la pieza.
 - **FR-002**: DEBE generar el video solo a través de `piano-video`.
 - **FR-003**: `upload` DEBE subir a `drive` (por defecto) o `youtube`. La carpeta de Drive se llama `piano-videos` salvo que `drive_folder` diga otra.
 - **FR-004**: En YouTube la privacidad DEBE ser `private` salvo que se pida otra al llamar o en un `publish.toml` (el del canal pide `public`).

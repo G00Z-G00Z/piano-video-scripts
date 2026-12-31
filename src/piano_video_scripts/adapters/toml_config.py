@@ -124,6 +124,10 @@ class _LocalFile(BaseSettings, extra="ignore"):
     recordings_folder: object = None
 
 
+class _DriveName(BaseSettings, extra="ignore"):
+    folder: object = None
+
+
 class _LinkFile(BaseSettings, extra="ignore"):
     youtube_url: object = None
 
@@ -148,6 +152,20 @@ def remove_youtube_url(piece_dir: Path) -> None:
     path = piece_dir / "publish.toml"
     document = tomlkit.parse(path.read_text(encoding="utf-8"))
     del document[LINK]
+    path.write_text(tomlkit.dumps(document), encoding="utf-8")
+
+
+def drive_name(piece_dir: Path) -> str | None:
+    """The Drive subfolder of a piece, when it is not named like the piece."""
+    path = piece_dir / "drive.toml"
+    value = _load(_DriveName, path).folder if path.exists() else None
+    return _text(value, f"{path}: folder") if value is not None else None
+
+
+def save_drive_name(piece_dir: Path, name: str) -> None:
+    path = piece_dir / "drive.toml"
+    document = tomlkit.parse(path.read_text(encoding="utf-8")) if path.exists() else tomlkit.document()
+    document["folder"] = name
     path.write_text(tomlkit.dumps(document), encoding="utf-8")
 
 

@@ -17,7 +17,7 @@ El nombre de la carpeta es `pieces/<pieza>/`, en minúsculas y con guiones.
 
 ## 2. Carpeta y grabación
 
-Crea `pieces/<pieza>/piece.toml`:
+Crea la carpeta, baja o copia la grabación y **después** escribe `pieces/<pieza>/piece.toml`, con la extensión real del audio. Si el `fetch` no encuentra la subcarpeta, repítelo con `--name` usando el nombre que liste el error.
 
 ```toml
 [piece]
@@ -45,4 +45,4 @@ MIDI y audio tienen que ser de la misma toma.
 6. `escribir-descripcion`, y espera su aprobación
 7. `publicar-video`
 
-Al terminar, haz commit de `pieces/<pieza>/` (sin grabaciones). Si Edu retoma a medias, mira qué archivos ya existen y sigue desde ahí.
+Al publicar, haz commit de `pieces/<pieza>/` (con fondo y scripts, sin grabaciones) y push directo a `main`, sin PR y sin preguntar. Si Edu retoma a medias, mira qué archivos ya existen y sigue desde ahí.

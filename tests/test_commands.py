@@ -78,6 +78,9 @@ def test_fetch_names_what_is_wrong(repo, monkeypatch, capsys, folders, message):
 def test_fetch_name_override(repo, monkeypatch):
     use(monkeypatch, FakeDrive({"L'Arabesque": {"a.mid": b"m"}}))
     assert main(["fetch", "mi-vals", "--folder", "root-id", "--name", "l'arabesque"]) == 0
+    # remembered for the next time
+    assert tomllib.loads((repo / "drive.toml").read_text()) == {"folder": "l'arabesque"}
+    assert main(["fetch", "mi-vals", "--folder", "root-id"]) == 0
 
 
 def test_the_example_placeholder_is_not_a_folder(repo, capsys):

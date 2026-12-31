@@ -34,7 +34,7 @@ Tiempos aproximados del audio, sacados del MIDI.
 
 - La eligió porque le emociona mucho el contraste de energía entre la parte A y la B, y el cierre épico con el regreso de A y la coda.
 - Quiere que la gente escuche el contraste y las dinámicas, que son lo que genera emoción.
-- Estilo: ambiente tormentoso, vivo, fondo generado con el tema de una balada. Manos separadas por altura.
+- Estilo: ambiente tormentoso, vivo, fondo generado con el tema de una balada. Manos según `score.musicxml` (ver SOURCE.md).
 
 ## Cómo la estudié
 

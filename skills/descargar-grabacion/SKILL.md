@@ -7,7 +7,7 @@ description: Baja de Drive el MIDI y el audio de una pieza. Úsalo cuando haya q
 
 ```bash
 uv run piano-scripts fetch <pieza>                      # subcarpeta con el mismo nombre
-uv run piano-scripts fetch <pieza> --name "L Arabesque"  # otro nombre en Drive
+uv run piano-scripts fetch <pieza> --name "L Arabesque"  # otro nombre en Drive; queda en drive.toml
 ```
 
 Deja `recording.mid` y `recording.<ext>` en `pieces/<pieza>/` y no repite lo que no cambió. Si la extensión del audio no es la de `piece.toml`, corrígela. Atiende los `AVISO` (por ejemplo, un audio viejo que sobra).
