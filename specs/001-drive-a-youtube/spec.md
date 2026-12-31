@@ -23,8 +23,8 @@
 ### Historia 2: subirlo (P1)
 
 1. **Dado** un video generado, **cuando** corro `upload <pieza>`, **entonces** muestra qué va a subir, pregunta sí o no y lo deja en la carpeta de videos de Drive.
-2. **Dado** `--to youtube`, **entonces** sube a YouTube como privado.
-3. **Dado** `--to youtube --privacy public`, **entonces** sube como público, después de la misma pregunta.
+2. **Dado** `--to youtube`, **entonces** sube a YouTube con la privacidad de los TOML ([spec 002](../002-datos-de-youtube/spec.md)).
+3. **Dado** `--privacy private`, **entonces** sube como privado, diga lo que diga el TOML, después de la misma pregunta.
 4. **Dado** que respondo no, o no hay terminal y no puse `--yes`, **entonces** no sube nada.
 5. **Dado** el mismo archivo ya subido a ese destino, **entonces** no lo repite salvo `--again`.
 
@@ -49,7 +49,7 @@
 - **FR-001**: DEBE ofrecer `auth`, `fetch`, `render`, `upload` y `background`, sobre una pieza por llamada.
 - **FR-002**: DEBE generar el video solo a través de `piano-video`.
 - **FR-003**: `upload` DEBE subir a `drive` (por defecto) o `youtube`. La carpeta de Drive se llama `piano-videos` salvo que `drive_folder` diga otra.
-- **FR-004**: En YouTube la privacidad DEBE ser `private` salvo que se pida otra al llamar o en el `publish.toml`.
+- **FR-004**: En YouTube la privacidad DEBE ser `private` salvo que se pida otra al llamar o en un `publish.toml` (el del canal pide `public`).
 - **FR-005**: `upload` DEBE pedir confirmación antes de tocar las credenciales; `--yes` la salta.
 - **FR-006**: DEBE anotar cada subida y no repetir archivo y destino salvo `--again`.
 - **FR-007**: DEBE pedir los permisos mínimos: leer Drive, escribir solo sus propios archivos en Drive y manejar YouTube (ampliado en la [spec 002](../002-datos-de-youtube/spec.md)).
