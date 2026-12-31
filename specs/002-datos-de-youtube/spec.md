@@ -24,7 +24,7 @@ Dos capas de TOML: `config/publish.toml` tiene los valores de todo el canal y `p
 
 ### Historia 3: miniatura (P1)
 
-1. **Dado** `output/<pieza>/<pieza>.jpg` (junto al video), **entonces** esa es la miniatura, sin configurar nada. La genera la [CLI de video](https://github.com/G00Z-G00Z/piano-video-pipeline), que todavía no lo hace; mientras, se puede poner a mano.
+1. **Dado** `output/<pieza>/<pieza>.jpg` (junto al video), **entonces** esa es la miniatura, sin configurar nada. La genera la [CLI de video](https://github.com/G00Z-G00Z/piano-video-pipeline) desde la versión 0.4.0 (`render` la escribe junto al video).
 2. **Dado** `thumbnail = "archivo.jpg"`, **entonces** se usa ese archivo, relativo al TOML que lo nombra.
 
 ### Historia 4: el enlace del video (P2)
