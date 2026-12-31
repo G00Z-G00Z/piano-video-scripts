@@ -12,4 +12,4 @@ Solo decide qué mano toca cada nota; es opcional.
 3. Guarda `pieces/<pieza>/score.musicxml` (una sola parte, la de piano) y anota en `SOURCE.md` obra, enlace, licencia y cualquier conversión. Ejemplo: [pieces/arabesque/SOURCE.md](../../../pieces/arabesque/SOURCE.md).
 4. Agrega `score = "score.musicxml"` en `[piece]`.
 
-Si no hay una libre en MusicXML, no fuerces una: separa por altura con `[style.hands]` `split = "pitch"` o deja un solo color.
+Si no hay una libre en MusicXML, no fuerces una: usa `split = "smart"` en `[style.hands]` del `piece.toml`, que estima la mano de cada nota, o deja un solo color.
