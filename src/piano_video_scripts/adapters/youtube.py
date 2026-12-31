@@ -54,6 +54,9 @@ class YouTube:
             send, "YouTube", PublishError, "revisa YouTube Studio antes de repetir: el video pudo haber llegado"
         )
         try:
+            # youtube.upload cannot read the channel later, so show it now
+            if channel := response.get("snippet", {}).get("channelTitle"):
+                self.log(f"canal: {channel}")
             privacy = response.get("status", {}).get("privacyStatus", metadata.privacy)
             return Uploaded(response["id"], URL + response["id"], privacy)
         except (KeyError, TypeError, AttributeError):
