@@ -110,10 +110,14 @@ def _upload(args: argparse.Namespace) -> int:
     video = args.video or Path("output") / name / f"{name}.mp4"
     if args.to == "youtube":
         overrides = {"privacy": args.privacy} if args.privacy else None
-        piece = toml_config.load_piece(piece_dir, args.config, overrides)
+        piece = toml_config.load_piece(piece_dir, args.config, overrides, video.with_suffix(".jpg"))
         metadata = build_metadata(piece.publish, piece.title, piece.composer, toml_config.pianist(CHANNEL))
         destination = ToYouTube(
-            lambda: YouTube.connect(args.secrets), metadata, piece.publish.thumbnail, warn=_warn
+            lambda: YouTube.connect(args.secrets),
+            metadata,
+            piece.publish.thumbnail,
+            piece.publish.playlist,
+            warn=_warn,
         )
     else:
         if args.privacy:

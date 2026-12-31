@@ -26,6 +26,7 @@ class PublishSettings:
     notify_subscribers: bool = True
     thumbnail: Path | None = None
     language: str | None = None  # of the title and description
+    playlist: str | None = None  # its title on the channel
 
 
 @dataclass(frozen=True)
@@ -76,6 +77,10 @@ def parse_publish(table: dict, language: object = None) -> PublishSettings:
         elif key in ("made_for_kids", "notify_subscribers"):
             if not isinstance(value, bool):
                 raise ConfigError(f"{key} debe ser true o false")
+        elif key == "playlist":
+            if not isinstance(value, str):
+                raise ConfigError(f"{key} debe ser el nombre de una lista de tu canal")
+            value = value.strip() or None
         elif key == "thumbnail":
             if not isinstance(value, str):
                 raise ConfigError(f"{key} debe ser la ruta de una imagen")

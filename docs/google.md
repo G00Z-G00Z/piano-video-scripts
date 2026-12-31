@@ -67,7 +67,7 @@ El permiso queda en `secrets/google-token.json`. Pide tres alcances:
 | --- | --- |
 | `drive.readonly` | Leer tus grabaciones (permite leer todo tu Drive) |
 | `drive.file` | Crear la carpeta de videos y subir ahí; no toca archivos ajenos |
-| `youtube.upload` | Subir videos; no permite leer, editar ni borrar |
+| `youtube` | Subir videos y agregarlos a tus listas. El permiso en sí también permite editar y borrar; el programa no lo hace |
 
 ## 5. Carpeta de grabaciones
 

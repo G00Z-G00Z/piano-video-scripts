@@ -4,7 +4,7 @@
 
 `piano-scripts` es una herramienta personal de línea de comandos. Su autor la usa, en su propio equipo y con su propia cuenta de Google, para bajar sus grabaciones de piano de Google Drive y subir sus videos a Drive o YouTube. No es un servicio: no tiene servidores ni ofrece cuentas a otras personas.
 
-*English summary: a personal command-line tool that runs on the user's own computer. It uses Google Drive to download the user's piano recordings and upload videos, and YouTube to upload videos. Data goes only between that computer and Google. No servers, analytics, sharing or selling of data.*
+*English summary: a personal command-line tool that runs on the user's own computer. It uses Google Drive to download the user's piano recordings and upload videos, and YouTube to upload videos and add them to the user's playlists. Data goes only between that computer and Google. No servers, analytics, sharing or selling of data.*
 
 ## Qué permisos pide a Google
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | `drive.readonly` | Lista la carpeta de grabaciones configurada y sus subcarpetas, y descarga sus archivos. El permiso en sí permite leer todo el Drive; el programa solo lee esa carpeta y busca su propia carpeta de videos |
 | `drive.file` | Crea la carpeta de videos y sube ahí los videos |
-| `youtube.upload` | Sube un video, con su título, descripción, etiquetas, privacidad y, si hay, miniatura |
+| `youtube` | Sube un video, con su título, descripción, etiquetas, privacidad y, si hay, miniatura; lee los nombres de tus listas de reproducción y agrega el video a una. El permiso en sí permite administrar la cuenta de YouTube, incluso editar y borrar; el programa no lo hace |
 
 ## Qué guarda y dónde
 

@@ -13,7 +13,8 @@ tags = ["piano", "música clásica", "{composer}", "{title}"]
 category = "10"            # Música
 made_for_kids = false
 notify_subscribers = true
-# thumbnail = "miniatura.jpg"   # jpg o png de hasta 2 MB
+playlist = ""              # nombre de una lista del canal; "" es ninguna
+# thumbnail = "miniatura.jpg"   # jpg o png de hasta 2 MB; "" es ninguna
 ```
 
-`{title}` y `{composer}` salen de `piece.toml`; `{pianist}`, de `channel.pianist` en `config/channel.toml`. Los argumentos que solo se den a `render` (`--title`, `--pianist`) no cambian lo que se publica. Límites de YouTube: título de 100 caracteres, descripción de 5000 bytes, 500 caracteres de etiquetas, sin `<` ni `>`.
+`{title}` y `{composer}` salen de `piece.toml`; `{pianist}`, de `channel.pianist` en `config/channel.toml`. Los argumentos que solo se den a `render` (`--title`, `--pianist`) no cambian lo que se publica. Sin `thumbnail` en ningún archivo, se usa el `.jpg` junto al video si existe (`output/<pieza>/<pieza>.jpg`). Ver la [spec 002](../../002-datos-de-youtube/spec.md). Límites de YouTube: título de 100 caracteres, descripción de 5000 bytes, 500 caracteres de etiquetas, sin `<` ni `>`.

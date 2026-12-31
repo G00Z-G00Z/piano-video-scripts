@@ -36,11 +36,12 @@ class ToYouTube:
         youtube: Callable[[], YouTubeUploader],
         metadata: VideoMetadata,
         thumbnail: Path | None = None,
+        playlist: str | None = None,
         log: Callable[[str], None] = print,
         warn: Callable[[str], None] = print,
     ):
         self.youtube, self.metadata, self.thumbnail = youtube, metadata, thumbnail
-        self.log, self.warn = log, warn
+        self.playlist, self.log, self.warn = playlist, log, warn
 
     def summary(self) -> list[str]:
         metadata = self.metadata
@@ -50,17 +51,40 @@ class ToYouTube:
             f"descripción:\n{metadata.description}",
             f"etiquetas: {', '.join(metadata.tags)}",
             f"privacidad: {metadata.privacy}",
-            *([f"miniatura: {self.thumbnail}"] if self.thumbnail else []),
+            f"lista de reproducción: {self.playlist or 'ninguna'}",
+            f"miniatura: {self.thumbnail or 'ninguna (la elige YouTube)'}",
+            f"categoría: {metadata.category}",
+            f"idioma: {metadata.language or 'sin indicar'}",
+            f"hecho para niños: {'sí' if metadata.made_for_kids else 'no'}",
+            f"avisar a suscriptores: {'sí' if metadata.notify_subscribers else 'no'}",
         ]
 
     def upload(self, video: Path) -> Uploaded:
         self.uploader = self.youtube()
+        # looked up first, so a wrong name stops before the video is sent
+        self.playlist_id = self.uploader.find_playlist(self.playlist) if self.playlist else None
         self.log(f"subiendo {video} a YouTube como {self.metadata.privacy}")
         return self.uploader.upload(video, self.metadata)
 
     def finish(self, uploaded: Uploaded) -> None:
         if uploaded.privacy != self.metadata.privacy:
             self.warn(f"se pidió {self.metadata.privacy} y YouTube lo dejó como {uploaded.privacy}")
+        self._set_thumbnail(uploaded)
+        self._add_to_playlist(uploaded)
+
+    def _add_to_playlist(self, uploaded: Uploaded) -> None:
+        if not self.playlist_id:
+            return
+        try:
+            self.uploader.add_to_playlist(self.playlist_id, uploaded.id)
+            self.log(f"agregado a la lista {self.playlist!r}")
+        except PublishError as error:
+            self.warn(
+                f"el video se subió, pero no entró a la lista {self.playlist!r}: {error}. "
+                "Agrégalo en YouTube Studio"
+            )
+
+    def _set_thumbnail(self, uploaded: Uploaded) -> None:
         if not self.thumbnail:
             return
         try:
