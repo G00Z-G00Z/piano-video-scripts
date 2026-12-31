@@ -8,11 +8,11 @@
 
 ## Construcción
 
-- [ ] T002 [US1] `render` sobre `piano-video`, con la configuración del canal y la pieza del Arabesque
-- [ ] T003 [US2] `upload --to drive|youtube`, privado por defecto, con registro por destino
-- [ ] T004 [US3] `fetch` desde Drive
-- [ ] T005 [US4] `background`
-- [ ] T006 Guía de Google (`docs/google.md`)
+- [x] T002 [US1] `render` sobre `piano-video`, con la configuración del canal y la pieza del Arabesque
+- [x] T003 [US2] `upload --to drive|youtube`, privado por defecto, con registro por destino
+- [x] T004 [US3] `fetch` desde Drive
+- [x] T005 [US4] `background`
+- [x] T006 Guía de Google (`docs/google.md`)
 
 ## Con tu ayuda
 

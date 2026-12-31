@@ -1,36 +1,45 @@
 # piano-video-scripts
 
-Aquí corro todo mi canal: bajar mis grabaciones de Google Drive, generar el video con [piano-video-pipeline](https://github.com/G00Z-G00Z/piano-video-pipeline) y subirlo a YouTube cuando lo apruebo. Guarda configuraciones y guiones; nunca videos ni credenciales.
+Aquí corro mi canal de piano: bajo mis grabaciones de Drive, genero el video con [piano-video-pipeline](https://github.com/G00Z-G00Z/piano-video-pipeline) y lo subo cuando lo apruebo. Guarda configuraciones y guiones; nunca videos ni credenciales.
 
-## Estado
+## Preparar (una vez)
 
-| Parte | Estado |
-| --- | --- |
-| Autorizar el canal y subir un video ya generado, con confirmación | Código y pruebas; sin probar contra una cuenta real |
-| Descarga de Drive, generar el video, `run` y `status` | Solo especificado |
+```bash
+uv tool install "git+https://github.com/G00Z-G00Z/piano-video-pipeline#subdirectory=launcher" && piano-video setup
+```
+
+Luego [configura Google](docs/google.md). La CLI de video necesita Docker; este repo, solo `uv`.
 
 ## Uso
 
-Solo necesitas Docker.
+Desde la raíz del repo, tres comandos:
 
 ```bash
-cp .env.example .env
-docker compose build
-docker compose run --rm --service-ports scripts auth      # una vez, ver docs/youtube.md
-docker compose run --rm scripts publish pieces/example --video output/example/example.mp4 --dry-run
-docker compose run --rm scripts publish pieces/example --video output/example/example.mp4
-docker compose run --rm --build test
+uv run piano-scripts fetch arabesque     # baja recording.mid y el audio de Drive (opcional)
+uv run piano-scripts render arabesque    # genera output/arabesque/arabesque.mp4
+uv run piano-scripts upload arabesque    # lo muestra, pregunta y sube a Drive
 ```
 
-`publish` muestra lo que va a subir y pregunta antes de hacerlo (`--yes` salta la pregunta). El video queda público salvo que se pida otra cosa.
+- `render arabesque --preview 20` saca el cuadro del segundo 20. Cualquier otro argumento llega tal cual a `piano-video` (`--speed 0.4`, `--audio synth`).
+- `upload arabesque --to youtube` sube a YouTube como privado. [Más opciones](docs/youtube.md).
+- `background arabesque --colors "#101a3c,#0f4c5c"` genera un fondo y dice qué poner en `piece.toml`.
+
+## Qué hay
+
+| Carpeta | Contenido |
+| --- | --- |
+| `pieces/<pieza>/` | `piece.toml`, `narration.toml`, `publish.toml`, partitura y fondo |
+| `config/` | `channel.toml` (video), `publish.toml` (subida), `local.toml` (fuera de git) |
+
+Pruebas: `uv run pytest`.
 
 ## Documentación
 
-- [Subir a YouTube](docs/youtube.md)
+- [Configurar Google](docs/google.md)
+- [Subir videos](docs/youtube.md)
 - [Constitución](.specify/memory/constitution.md)
 - [Spec](specs/001-drive-a-youtube/spec.md), [plan](specs/001-drive-a-youtube/plan.md) y [tareas](specs/001-drive-a-youtube/tasks.md)
-- [Configuración de publicación](specs/001-drive-a-youtube/contracts/publish-toml.md)
 
 ## Licencia
 
-[MIT](LICENSE).
+[MIT](LICENSE). Cada partitura indica su fuente y licencia en su `SOURCE.md`.

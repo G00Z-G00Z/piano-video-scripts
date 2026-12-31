@@ -6,7 +6,9 @@
 
 - Python 3.12 con `uv`; se corre con `uv run piano-scripts ...` desde el repo. Sin Docker propio: el video lo hace `piano-video`, que ya usa Docker.
 - Cliente oficial de Google para Drive y YouTube; Pillow para fondos.
-- Registro de subidas en `output/<pieza>/uploads.json`. Sin base de datos.
+- Registro de subidas en `output/<pieza>/uploads.json`, por hash del archivo y destino. Sin base de datos.
+- La carpeta de videos se reconoce por una marca (`appProperties`) de la app, no solo por el nombre.
+- El permiso se guarda en `secrets/google-token.json`.
 
 ## Flujo
 
@@ -25,7 +27,7 @@ flowchart LR
 ```text
 src/piano_video_scripts/
   domain/  application/  adapters/  cli.py
-config/   channel.toml, publish.toml, local.example.toml
+config/   channel.toml, publish.toml, local.example.toml (local.toml fuera de git)
 pieces/<pieza>/   piece.toml, narration.toml, publish.toml, score, fondo
 ```
 
