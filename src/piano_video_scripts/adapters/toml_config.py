@@ -1,5 +1,6 @@
-"""Read the publish settings of a piece: config/etl.toml, publish.toml, command line."""
+"""Read the settings in config/ and in a piece."""
 
+import re
 import tomllib
 from dataclasses import dataclass, fields
 from pathlib import Path
@@ -8,13 +9,14 @@ from piano_video_scripts.domain.errors import ConfigError
 from piano_video_scripts.domain.publishing import MAX_THUMBNAIL, PublishSettings, parse_publish
 
 KEYS = tuple(field.name for field in fields(PublishSettings))
+DRIVE_FOLDER = "piano-videos"
+PLACEHOLDER = "ID-DE-TU-CARPETA-DE-GRABACIONES"
 
 
 @dataclass(frozen=True)
 class Piece:
     title: str
     composer: str
-    pianist: str
     publish: PublishSettings
 
 
@@ -38,23 +40,55 @@ def _layer(path: Path, known: tuple[str, ...]) -> dict:
     return layer
 
 
+def _text(value: object, name: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ConfigError(f"{name} debe ser un texto no vacío")
+    return value.strip()
+
+
+def pianist(channel: Path) -> str:
+    """channel.pianist of the video CLI's config layer; "" if it has none."""
+    table = _read(channel).get("channel")
+    value = table.get("pianist", "") if isinstance(table, dict) else ""
+    if not isinstance(value, str):
+        raise ConfigError(f"{channel}: channel.pianist debe ser un texto")
+    return value.strip()
+
+
+def drive_folder(defaults: Path) -> str:
+    return _text(_read(defaults).get("drive_folder", DRIVE_FOLDER), f"{defaults}: drive_folder")
+
+
+def recordings_folder(local: Path) -> str:
+    """The Drive id of the recordings root, from the gitignored local settings."""
+    missing = f"falta la carpeta de grabaciones: usa --folder o copia config/local.example.toml a {local}"
+    if not local.is_file():
+        raise ConfigError(missing)
+    value = _read(local).get("recordings_folder")
+    if not value or value == PLACEHOLDER:
+        raise ConfigError(missing)
+    return folder_id(_text(value, f"{local}: recordings_folder"))
+
+
+def folder_id(value: str) -> str:
+    """Accept the id or the folder's address."""
+    found = re.search(r"/folders/([\w-]+)", value)
+    return found[1] if found else value
+
+
 def load_piece(piece_dir: Path, defaults: Path, overrides: dict | None = None) -> Piece:
-    settings = _layer(defaults, (*KEYS, "pianist"))
+    settings = _layer(defaults, (*KEYS, "drive_folder"))
+    settings.pop("drive_folder", None)
     about = _read(piece_dir / "piece.toml").get("piece")
-    for key in ("title", "composer"):
-        value = about.get(key) if isinstance(about, dict) else None
-        if not isinstance(value, str) or not value.strip():
-            raise ConfigError(f"{piece_dir / 'piece.toml'}: piece.{key} debe ser un texto no vacío")
+    about = about if isinstance(about, dict) else {}
+    title, composer = (_text(about.get(key), f"{piece_dir / 'piece.toml'}: piece.{key}") for key in ("title", "composer"))
     if (own := piece_dir / "publish.toml").exists():
         settings |= _layer(own, KEYS)
     settings |= overrides or {}
-    pianist = settings.pop("pianist", "")
-    if not isinstance(pianist, str):
-        raise ConfigError("pianist debe ser un texto")
     publish = parse_publish(settings, settings.pop("language", None))
     if thumbnail := publish.thumbnail:
         if not thumbnail.is_file():
             raise ConfigError(f"thumbnail: no existe {thumbnail}")
         if thumbnail.stat().st_size > MAX_THUMBNAIL:
             raise ConfigError(f"thumbnail pasa de 2 MB: {thumbnail}")
-    return Piece(about["title"].strip(), about["composer"].strip(), pianist.strip(), publish)
+    return Piece(title, composer, publish)

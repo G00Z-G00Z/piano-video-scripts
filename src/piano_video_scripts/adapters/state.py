@@ -1,4 +1,4 @@
-"""output/<piece>/youtube.json: what was already uploaded."""
+"""output/<piece>/uploads.json: what was already uploaded, per destination."""
 
 import hashlib
 import json

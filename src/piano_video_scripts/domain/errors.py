@@ -1,6 +1,14 @@
-class ConfigError(Exception):
-    """A setting is wrong; the message is shown to the user."""
+class ScriptsError(Exception):
+    """Something the user can fix; the message is shown to them."""
 
 
-class PublishError(Exception):
-    """The video could not be uploaded; the message is shown to the user."""
+class ConfigError(ScriptsError):
+    """A setting or a file is wrong."""
+
+
+class PublishError(ScriptsError):
+    """The video could not be uploaded."""
+
+
+class DriveError(ScriptsError):
+    """Google Drive could not give what was asked."""

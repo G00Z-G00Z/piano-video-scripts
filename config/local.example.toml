@@ -1,0 +1,3 @@
+# Copia a config/local.toml (no va en git) y pon tu carpeta de grabaciones de Drive:
+# el identificador es la última parte de su dirección (drive.google.com/drive/folders/...).
+recordings_folder = "ID-DE-TU-CARPETA-DE-GRABACIONES"

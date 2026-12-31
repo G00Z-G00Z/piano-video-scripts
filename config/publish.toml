@@ -1,11 +1,11 @@
-# Valores por defecto del canal. Cada pieza puede sobrescribirlos con su publish.toml
-# (todos menos pianist). Ver docs/youtube.md
+# Valores por defecto al subir. Cada pieza puede sobrescribirlos con su publish.toml
+# (todos menos drive_folder). Ver docs/youtube.md
 
-pianist = ""  # quién toca; "" quita las líneas y etiquetas que usan {pianist}
+# Carpeta de tu Drive donde quedan los videos; la crea el propio programa.
+drive_folder = "piano-videos"
 
-# "private", "unlisted" o "public". Es "public" porque `publish` muestra lo que va a subir
-# y pide confirmación antes (--yes la omite).
-privacy = "public"
+# Lo demás es para YouTube.
+privacy = "private"  # "private", "unlisted" o "public"
 language = "es"
 # En estos textos se puede usar {title}, {composer} y {pianist}.
 title = "{title} — {composer}"
