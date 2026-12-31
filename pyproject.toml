@@ -1,11 +1,12 @@
 [project]
 name = "piano-video-scripts"
 version = "0.1.0"
-description = "Upload piano videos to YouTube"
+description = "Scripts for my piano channel: recordings, videos and uploads"
 requires-python = ">=3.12"
 dependencies = [
     "google-api-python-client>=2.204.1",
     "google-auth-oauthlib>=1.6.0",
+    "pillow>=11",
 ]
 
 [project.scripts]

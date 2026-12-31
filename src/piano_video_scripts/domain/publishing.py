@@ -17,7 +17,7 @@ THUMBNAIL_SUFFIXES = (".jpg", ".jpeg", ".png")
 
 @dataclass(frozen=True)
 class PublishSettings:
-    privacy: str = "public"
+    privacy: str = "private"
     title: str = "{title} — {composer}"
     description: str = "{title}, de {composer}.\nAl piano: {pianist}."
     tags: tuple[str, ...] = ()

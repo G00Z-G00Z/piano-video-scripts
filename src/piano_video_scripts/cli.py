@@ -1,60 +1,76 @@
-"""Command line entry point and composition root."""
+"""Command line entry point and composition root. Run it from the repository root."""
 
 import argparse
-import dataclasses
-import json
-import os
 import sys
 from pathlib import Path
 
-from piano_video_scripts.adapters import youtube
-from piano_video_scripts.adapters.container import mounted_paths
+from piano_video_scripts.adapters import google, toml_config, video_cli
+from piano_video_scripts.adapters.drive import Drive
 from piano_video_scripts.adapters.state import UploadLog
-from piano_video_scripts.adapters.toml_config import load_piece
-from piano_video_scripts.application.publish import PublishVideo
-from piano_video_scripts.domain.errors import ConfigError, PublishError
-from piano_video_scripts.domain.output import is_persisted
-from piano_video_scripts.domain.publishing import PRIVACY, VideoMetadata, build_metadata
+from piano_video_scripts.adapters.youtube import YouTube
+from piano_video_scripts.application.fetch import fetch_recording
+from piano_video_scripts.application.publish import PublishVideo, ToDrive, ToYouTube
+from piano_video_scripts.domain.errors import ConfigError, PublishError, ScriptsError
+from piano_video_scripts.domain.publishing import PRIVACY, build_metadata
+
+CHANNEL = Path("config/channel.toml")
+PUBLISH = Path("config/publish.toml")
+LOCAL = Path("config/local.toml")
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="piano-scripts")
-    parser.add_argument("--config", type=Path, default=Path("config/etl.toml"), help="valores por defecto del canal")
+    parser = argparse.ArgumentParser(prog="piano-scripts", allow_abbrev=False)
     commands = parser.add_subparsers(dest="command", required=True)
-    auth = commands.add_parser("auth", help="autoriza la subida a tu canal de YouTube")
-    publish = commands.add_parser("publish", help="sube a YouTube un video ya generado")
-    publish.add_argument("piece", type=Path)
-    publish.add_argument("--video", type=Path, required=True, help="archivo a subir")
-    publish.add_argument("--output", type=Path, help="carpeta del registro de subidas (output/<pieza>)")
-    publish.add_argument("--privacy", choices=PRIVACY, help="en lugar de la clave privacy")
-    publish.add_argument("--yes", action="store_true", help="sube sin pedir confirmación")
-    publish.add_argument("--dry-run", action="store_true", help="muestra lo que se subiría, sin conectarse")
-    publish.add_argument("--again", action="store_true", help="sube aunque este archivo ya se haya subido")
-    for command in (auth, publish):
-        command.add_argument(
-            "--secrets", type=Path, default=Path("secrets"), help="carpeta de client_secret.json y el token"
-        )
+
+    def command(name: str, text: str, piece: bool = True) -> argparse.ArgumentParser:
+        sub = commands.add_parser(name, help=text, description=text, allow_abbrev=False)
+        if piece:
+            sub.add_argument("piece", help="nombre en pieces/ o ruta de la carpeta")
+        return sub
+
+    auth = command("auth", "autoriza Drive y YouTube", piece=False)
+
+    fetch = command("fetch", "baja la grabación de una pieza desde Drive")
+    fetch.add_argument("--folder", help="carpeta de grabaciones en Drive (en lugar de config/local.toml)")
+    fetch.add_argument("--name", help="nombre de la subcarpeta en Drive, si no es el de la pieza")
+
+    render = command("render", "genera el video con piano-video; lo que no sea --preview se le pasa tal cual")
+    render.add_argument("--preview", type=float, metavar="SEG", help="solo el cuadro de ese segundo")
+
+    upload = command("upload", "sube un video ya generado, tras confirmar")
+    upload.add_argument("--to", choices=("drive", "youtube"), default="drive")
+    upload.add_argument("--video", type=Path, help="en lugar de output/<pieza>/<pieza>.mp4")
+    upload.add_argument("--output", type=Path, help="carpeta del registro de subidas (output/<pieza>)")
+    upload.add_argument("--config", type=Path, default=PUBLISH, help="valores por defecto al subir")
+    upload.add_argument("--privacy", choices=PRIVACY, help="solo YouTube; por defecto private")
+    upload.add_argument("--yes", action="store_true", help="sube sin pedir confirmación")
+    upload.add_argument("--dry-run", action="store_true", help="muestra lo que se subiría, sin conectarse")
+    upload.add_argument("--again", action="store_true", help="sube aunque este archivo ya se haya subido")
+
+    background = command("background", "genera un fondo 1920x1080 en la pieza")
+    background.add_argument("--colors", required=True, help='arriba y abajo, como "#101a3c,#0f4c5c"')
+
+    for sub in (auth, fetch, upload):
+        sub.add_argument("--secrets", type=Path, default=Path("secrets"), help="client_secret.json y el permiso")
     return parser
 
 
-def _fail(*messages: str) -> int:
-    for message in messages:
-        print(f"error: {message}", file=sys.stderr)
-    return 1
+def _piece(value: str) -> Path:
+    """A name under pieces/, or the path of a piece folder."""
+    named = [Path("pieces") / value] if value == Path(value).name and value != ".." else []
+    for candidate in (*named, Path(value)):
+        if candidate.is_dir():
+            return candidate
+    raise ConfigError(f"no existe la pieza {value!r} (la pieza va antes que las opciones)")
 
 
-def _warn(*messages: str) -> None:
-    for message in messages:
-        print(f"AVISO: {message}", file=sys.stderr)
+def _warn(message: str) -> None:
+    print(f"AVISO: {message}", file=sys.stderr)
 
 
-def _confirm(video: Path, metadata: VideoMetadata) -> None:
+def _confirm(video: Path, summary: list[str]) -> None:
     """Show what is about to be uploaded and ask; raise PublishError unless the answer is yes."""
-    print(f"video: {video}")
-    print(f"título: {metadata.title}")
-    print(f"descripción:\n{metadata.description}")
-    print(f"etiquetas: {', '.join(metadata.tags)}")
-    print(f"privacidad: {metadata.privacy}")
+    print(f"video: {video}", *summary, sep="\n")
     no_terminal = "no se subió nada: no hay una terminal para confirmar; usa --yes para subir sin preguntar"
     if not sys.stdin or not sys.stdin.isatty():
         raise PublishError(no_terminal)
@@ -67,82 +83,80 @@ def _confirm(video: Path, metadata: VideoMetadata) -> None:
         raise PublishError("subida cancelada, no se subió nada")
 
 
-def _discarded(target: Path) -> str | None:
-    """In the Docker image, only mounted folders outlive the run."""
-    if not os.environ.get("PIANO_SCRIPTS_CONTAINER") or is_persisted(target.resolve(), mounted_paths()):
-        return None
-    return (
-        f"la carpeta de salida {target} está dentro del contenedor y el archivo se perdería al terminar. "
-        f'Usa una carpeta dentro de output/ o monta la tuya: docker compose run -v "$PWD/videos:/videos" ... '
-        "--output /videos"
-    )
-
-
-def _unwritable(path: Path | str) -> str:
-    return (
-        f"sin permiso para escribir en {path}. Antes de `docker compose run` ejecuta "
-        "`export HOST_UID=$(id -u) HOST_GID=$(id -g)` y revisa que output/ sea tuya "
-        "(si la creó root: `sudo chown -R $(id -u):$(id -g) output`)"
-    )
-
-
-def _auth(secrets: Path) -> int:
-    in_container = bool(os.environ.get("PIANO_SCRIPTS_CONTAINER"))
-    if in_container and not is_persisted(secrets.resolve(), mounted_paths()):
-        return _fail(
-            "la carpeta de secretos no está montada y el permiso se perdería. "
-            "Usa: docker compose run --rm --service-ports scripts auth"
-        )
-    # the address to open must show up right away, even without a terminal
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(line_buffering=True)
-    try:
-        token = youtube.authorize(secrets, bind_all=in_container)
-    except PermissionError as error:
-        return _fail(
-            f"sin permiso para escribir en {error.filename or secrets}. Revisa que secrets/ sea tuya "
-            "y que HOST_UID y HOST_GID en .env sean los tuyos"
-        )
-    except PublishError as error:
-        return _fail(str(error))
-    print(f"ok: permiso guardado en {token}")
+def _auth(args: argparse.Namespace) -> int:
+    print(f"ok: permiso guardado en {google.authorize(args.secrets)}")
     return 0
 
 
-def _publish(args: argparse.Namespace) -> int:
-    name = args.piece.resolve().name
-    target = args.output or Path("output") / name
-    try:
-        piece = load_piece(args.piece, args.config, {"privacy": args.privacy} if args.privacy else None)
-        metadata = build_metadata(piece.publish, piece.title, piece.composer, piece.pianist)
-        if args.dry_run:
-            print(json.dumps(dataclasses.asdict(metadata), indent=2, ensure_ascii=False))
-            print(f"video: {args.video}" + ("" if args.video.is_file() else " (todavía no existe)"))
-            if piece.publish.thumbnail:
-                print(f"miniatura: {piece.publish.thumbnail}")
-            print("ok: simulación, no se subió nada")
-            return 0
-        # without the record the same video could be uploaded twice
-        if message := _discarded(target):
-            return _fail(message)
-        existing = next(path for path in (target.resolve(), *target.resolve().parents) if path.exists())
-        if not os.access(existing, os.W_OK):
-            return _fail(_unwritable(target))
-        publish = PublishVideo(
-            lambda: youtube.YouTube.connect(args.secrets),
-            UploadLog(target / "youtube.json"),
-            confirm=(lambda *_: None) if args.yes else _confirm,
-            warn=_warn,
+def _fetch(args: argparse.Namespace) -> int:
+    piece = _piece(args.piece)
+    root = toml_config.folder_id(args.folder) if args.folder else toml_config.recordings_folder(LOCAL)
+    name = args.name or piece.resolve().name
+    fetch_recording(Drive.connect(args.secrets), root, name, piece, warn=_warn)
+    print(f"ok: {piece}")
+    return 0
+
+
+def _render(args: argparse.Namespace, extra: list[str]) -> int:
+    piece = _piece(args.piece)
+    output = Path("output") / piece.resolve().name
+    return video_cli.run(video_cli.arguments(piece, CHANNEL, output, args.preview, extra))
+
+
+def _upload(args: argparse.Namespace) -> int:
+    piece_dir = _piece(args.piece)
+    name = piece_dir.resolve().name
+    output = args.output or Path("output") / name
+    video = args.video or Path("output") / name / f"{name}.mp4"
+    if args.to == "youtube":
+        overrides = {"privacy": args.privacy} if args.privacy else None
+        piece = toml_config.load_piece(piece_dir, args.config, overrides)
+        metadata = build_metadata(piece.publish, piece.title, piece.composer, toml_config.pianist(CHANNEL))
+        destination = ToYouTube(
+            lambda: YouTube.connect(args.secrets), metadata, piece.publish.thumbnail, warn=_warn
         )
-        url = publish(args.video, metadata, piece.publish.thumbnail, again=args.again)
-    except (ConfigError, PublishError, OSError) as error:
-        return _fail(str(error))
-    print(f"ok: {url}")
+    else:
+        if args.privacy:
+            raise ConfigError("--privacy solo se usa con --to youtube")
+        folder = toml_config.drive_folder(args.config)
+        destination = ToDrive(lambda: Drive.connect(args.secrets), folder, f"{name}.mp4")
+    if args.dry_run:
+        print(f"video: {video}" + ("" if video.is_file() else " (todavía no existe)"))
+        print(*destination.summary(), sep="\n")
+        print("ok: simulación, no se subió nada")
+        return 0
+    publish = PublishVideo(
+        UploadLog(output / "uploads.json"),
+        confirm=(lambda *_: None) if args.yes else _confirm,
+        warn=_warn,
+    )
+    print(f"ok: {publish(video, destination, again=args.again)}")
+    return 0
+
+
+def _background(args: argparse.Namespace) -> int:
+    from piano_video_scripts.adapters.background import gradient
+
+    target = _piece(args.piece) / "background.png"
+    gradient(args.colors, target)
+    print(f"ok: {target}")
+    print('Para usarlo, agrega a su piece.toml:\n\n[style]\nbackground = "background.png"')
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = _parser().parse_args(argv)
-    if args.command == "auth":
-        return _auth(args.secrets)
-    return _publish(args)
+    parser = _parser()
+    args, extra = parser.parse_known_args(argv)
+    if extra and args.command != "render":
+        parser.error(f"argumentos desconocidos: {' '.join(extra)}")
+    handlers = {"auth": _auth, "fetch": _fetch, "upload": _upload, "background": _background}
+    try:
+        if args.command == "render":
+            return _render(args, extra)
+        return handlers[args.command](args)
+    except (ScriptsError, OSError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2 if isinstance(error, ConfigError) else 1
+    except KeyboardInterrupt:
+        print("interrumpido", file=sys.stderr)
+        return 130

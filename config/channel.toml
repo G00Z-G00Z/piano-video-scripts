@@ -1,0 +1,5 @@
+# Capa de configuración de tu canal para la CLI de video (`piano-video --config`).
+# El resto son los valores de fábrica de la CLI. `upload` usa el pianista en la descripción.
+
+[channel]
+pianist = "Eduardo Gómez"
