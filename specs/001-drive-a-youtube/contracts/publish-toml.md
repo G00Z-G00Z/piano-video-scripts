@@ -1,9 +1,9 @@
 # Contrato: publicación
 
-Valores del canal en `config/etl.toml`; cada pieza puede sobrescribirlos con un `publish.toml` en su carpeta. El render ignora ese archivo.
+Valores del canal en `config/publish.toml`; cada pieza puede sobrescribirlos con un `publish.toml` en su carpeta. La CLI de video ignora ese archivo.
 
 ```toml
-privacy = "public"         # "private", "unlisted" o "public"
+privacy = "private"        # "private", "unlisted" o "public"
 language = "es"
 title = "{title} — {composer}"
 description = """

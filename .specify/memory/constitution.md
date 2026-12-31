@@ -24,6 +24,6 @@ Guarda configuraciones y guiones. Nunca videos, grabaciones, credenciales, ident
 
 ### VI. Todo en local primero
 
-Para usarlo basta Docker. La nube y n8n vienen después.
+Se corre con `uv` en tu compu; el video lo hace la CLI, con Docker. La nube y n8n vienen después.
 
 **Versión**: 1.0.0 | **Ratificada**: pendiente de Edu | **Última enmienda**: 2026-12-30
