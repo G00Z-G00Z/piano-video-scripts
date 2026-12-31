@@ -10,7 +10,7 @@ from piano_video_scripts.domain.recordings import AUDIO_SUFFIXES
 COMMAND = "piano-video"
 INSTALL = (
     "falta la CLI de video. Instálala con:\n"
-    '  uv tool install "git+https://github.com/G00Z-G00Z/piano-video-pipeline#subdirectory=launcher" '
+    '  uv tool install "git+https://github.com/G00Z-G00Z/piano-video-pipeline@v0.3.0#subdirectory=launcher" '
     "&& piano-video setup"
 )
 

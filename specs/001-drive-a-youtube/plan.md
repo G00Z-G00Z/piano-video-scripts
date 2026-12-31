@@ -5,6 +5,7 @@
 ## Contexto técnico
 
 - Python 3.12 con `uv`; se corre con `uv run piano-scripts ...` desde el repo. Sin Docker propio: el video lo hace `piano-video`, que ya usa Docker.
+- CLI de video fijada en la etiqueta `v0.3.0` de piano-video-pipeline (instrucciones y mensaje de error). El código no comprueba la versión instalada.
 - Cliente oficial de Google para Drive y YouTube; Pillow para fondos.
 - Registro de subidas en `output/<pieza>/uploads.json`, por hash del archivo y destino. Sin base de datos.
 - La carpeta de videos se reconoce por una marca (`appProperties`) de la app, no solo por el nombre.
