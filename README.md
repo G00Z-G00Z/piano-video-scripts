@@ -14,6 +14,8 @@ Luego [configura Google](docs/google.md) ([privacidad](docs/privacidad.md)). La 
 
 ## Uso
 
+Para una pieza que aún no está en el repo: **[subir una canción nueva](docs/nueva-cancion.md)**.
+
 Desde la raíz del repo, tres comandos:
 
 ```bash
@@ -37,6 +39,7 @@ Pruebas: `uv run pytest`.
 
 ## Documentación
 
+- [Subir una canción nueva](docs/nueva-cancion.md)
 - [Configurar Google](docs/google.md)
 - [Subir videos](docs/youtube.md)
 - [Constitución](.specify/memory/constitution.md)
