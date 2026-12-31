@@ -27,6 +27,13 @@ Dos capas de TOML: `config/publish.toml` tiene los valores de todo el canal y `p
 1. **Dado** `output/<pieza>/<pieza>.jpg` (junto al video), **entonces** esa es la miniatura, sin configurar nada. La genera la [CLI de video](https://github.com/G00Z-G00Z/piano-video-pipeline), que todavía no lo hace; mientras, se puede poner a mano.
 2. **Dado** `thumbnail = "archivo.jpg"`, **entonces** se usa ese archivo, relativo al TOML que lo nombra.
 
+### Historia 4: el enlace del video (P2)
+
+1. **Dado** una subida a YouTube, **entonces** el enlace queda en `youtube_url` del `publish.toml` de la pieza, sin tocar lo demás del archivo.
+2. **Dado** que la pieza ya tiene enlace, **entonces** se muestra antes de confirmar la subida y, al terminar, pregunta si se reemplaza. Sin terminal o sin un sí, se conserva el anterior y se avisa del nuevo.
+
+Volver a subir crea otro video: el anterior no se borra ni se modifica.
+
 ## Requisitos funcionales
 
 - **FR-001**: DEBE permitir configurar título, descripción, miniatura, lista de reproducción y privacidad en las dos capas.

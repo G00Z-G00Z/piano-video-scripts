@@ -269,6 +269,26 @@ def test_the_yes_flag_does_not_ask(tmp_path, monkeypatch, capsys):
     assert "[s/N]" not in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("answers, kept", [("s\ns\n", "https://youtu.be/id1"), ("s\nn\n", "https://youtu.be/old")])
+def test_the_link_is_replaced_only_on_a_yes(tmp_path, monkeypatch, capsys, answers, kept):
+    make_piece(tmp_path, '# mine\nyoutube_url = "https://youtu.be/old"\n')
+    monkeypatch.setattr(YouTube, "connect", lambda _: FakeYouTube())
+    monkeypatch.setattr("sys.stdin", Terminal(answers))
+    (tmp_path / "v.mp4").write_bytes(b"one")
+    args = ["upload", str(tmp_path), "--to", "youtube", "--video", str(tmp_path / "v.mp4")]
+    assert main([*args, "--output", str(tmp_path / "out")]) == 0
+    assert "ya tiene video: https://youtu.be/old" in capsys.readouterr().out
+    text = (tmp_path / "publish.toml").read_text(encoding="utf-8")
+    assert f'youtube_url = "{kept}"' in text and "# mine" in text
+
+
+def test_the_first_upload_writes_the_link_and_the_piece_still_loads(tmp_path, monkeypatch):
+    code, _ = run_upload(tmp_path, monkeypatch, io.StringIO(), "--to", "youtube", "--yes")
+    assert code == 0
+    assert 'youtube_url = "https://youtu.be/id1"' in (tmp_path / "publish.toml").read_text(encoding="utf-8")
+    load_piece(tmp_path, DEFAULTS)
+
+
 def test_dry_run_needs_nothing(capsys):
     assert main(["upload", "arabesque", "--to", "youtube", "--dry-run", "--privacy", "unlisted"]) == 0
     assert "privacidad: unlisted" in capsys.readouterr().out

@@ -8,6 +8,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+import tomlkit
 from pydantic import BaseModel, ValidationError, field_validator
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, TomlConfigSettingsSource
 
@@ -61,6 +62,13 @@ class _PublishLayer(_Toml):
         return {key: value for key, value in layer.items() if key not in self.extra_keys}
 
 
+LINK = "youtube_url"  # written by upload; only a piece has it
+
+
+class _PieceLayer(_PublishLayer):
+    extra_keys = (LINK,)
+
+
 class _ChannelDefaults(_PublishLayer):
     extra_keys = ("drive_folder",)
 
@@ -71,7 +79,7 @@ def _publish_settings(defaults: Path, own: Path, overrides: dict) -> PublishSett
     class Layers(PublishSettings, BaseSettings):
         @classmethod
         def settings_customise_sources(cls, settings_cls, init_settings, **_) -> tuple[PydanticBaseSettingsSource, ...]:
-            piece = (_PublishLayer(settings_cls, own),) if own.exists() else ()
+            piece = (_PieceLayer(settings_cls, own),) if own.exists() else ()
             return (init_settings, *piece, _ChannelDefaults(settings_cls, defaults))
 
     return Layers(**overrides)
@@ -114,6 +122,25 @@ class _DriveFile(BaseSettings, extra="ignore"):
 
 class _LocalFile(BaseSettings, extra="ignore"):
     recordings_folder: object = None
+
+
+class _LinkFile(BaseSettings, extra="ignore"):
+    youtube_url: object = None
+
+
+def youtube_url(piece_dir: Path) -> str | None:
+    """The video this piece already has on YouTube, if its publish.toml says so."""
+    path = piece_dir / "publish.toml"
+    value = _load(_LinkFile, path).youtube_url if path.exists() else None
+    return _text(value, f"{path}: {LINK}") if value not in (None, "") else None
+
+
+def save_youtube_url(piece_dir: Path, url: str) -> None:
+    """Write the link in the piece's publish.toml, keeping its comments and other keys."""
+    path = piece_dir / "publish.toml"
+    document = tomlkit.parse(path.read_text(encoding="utf-8")) if path.exists() else tomlkit.document()
+    document[LINK] = url
+    path.write_text(tomlkit.dumps(document), encoding="utf-8")
 
 
 def pianist(channel: Path) -> str:

@@ -20,6 +20,8 @@ Sube `output/<pieza>/<pieza>.mp4`. Antes muestra qué va a enviar y pregunta `¿
 | `--output CARPETA` | Carpeta del registro, en lugar de `output/<pieza>` |
 | `--config ARCHIVO` | En lugar de `config/publish.toml` |
 
+Al subir a YouTube, el enlace queda en `youtube_url` de `pieces/<pieza>/publish.toml` (haz commit para conservarlo). Si ya había uno, pregunta antes de reemplazarlo.
+
 Cada subida queda en `output/<pieza>/uploads.json`, por archivo y destino. Si generas de nuevo el video, se sube como uno nuevo y avisa del anterior.
 
 ## Título, descripción, miniatura, lista y privacidad
