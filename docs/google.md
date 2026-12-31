@@ -18,7 +18,10 @@ Necesitas un proyecto de Google Cloud (gratis) con tu propio cliente OAuth. Los 
 3. **Audience**: **External**. **Next**.
 4. **Contact information**: tu correo. **Next**.
 5. Acepta la política de datos de usuario, **Continue** y **Create**.
-6. En la sección **Audience** (*Público*), deja el estado en **Testing** (*Prueba*) y en **Test users** (*Usuarios de prueba*) pulsa **Add users** y agrega la cuenta de Google que vas a autorizar.
+6. **Obligatorio: agrégate como usuario de prueba.** En la sección **Audience** (*Público*), deja el estado en **Testing** (*Prueba*) y en **Test users** (*Usuarios de prueba*) pulsa **Add users** y agrega la cuenta de Google que vas a autorizar.
+
+> [!IMPORTANT]
+> Sin este paso, al autorizar sale **Error 403: access_denied** y no puedes continuar, aunque la app sea tuya.
 
 En *Testing* el permiso caduca a los 7 días: cuando pase, repite el paso 4.
 
@@ -80,6 +83,7 @@ cp config/local.example.toml config/local.toml   # y pega ahí el identificador
 
 | Mensaje | Qué hacer |
 | --- | --- |
+| `Error 403: access_denied` en el navegador | La cuenta no está en **Test users** (paso 2.6). Agrégala y repite el paso 4 |
 | `falta secrets/google-token.json`, `el permiso caducó` o `faltan alcances` | Repite el paso 4. En *Testing* esto pasa cada 7 días |
 | `accessNotConfigured` | Falta activar una de las dos APIs (paso 1) |
 | `youtubeSignupRequired` | Autorizaste una cuenta sin canal; repite el paso 4 |
