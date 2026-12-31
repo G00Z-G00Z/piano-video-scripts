@@ -18,9 +18,21 @@ Necesitas un proyecto de Google Cloud (gratis) con tu propio cliente OAuth. Los 
 3. **Audience**: **External**. **Next**.
 4. **Contact information**: tu correo. **Next**.
 5. Acepta la política de datos de usuario, **Continue** y **Create**.
-6. En la sección **Audience**, pulsa **Publish app** y **Confirm**. El estado debe decir **In production**. En *Testing* el permiso caduca a los 7 días.
+6. En la sección **Audience** (*Público*), deja el estado en **Testing** (*Prueba*) y en **Test users** (*Usuarios de prueba*) pulsa **Add users** y agrega la cuenta de Google que vas a autorizar.
+
+En *Testing* el permiso caduca a los 7 días: cuando pase, repite el paso 4.
 
 No hace falta enviar la app a verificación ni subir un logo (con logo, Google pide verificar). En **Data Access** no es necesario agregar nada: el programa pide los permisos al autorizar.
+
+### Publicar la app (opcional, después)
+
+Con la app en **In production** el permiso no caduca cada semana. **Sin confirmar** en la documentación oficial (según reportes de usuarios): **Publish app** sigue desactivado hasta completar en **Branding** (*Información de la marca*):
+
+- página principal: <https://github.com/G00Z-G00Z/piano-video-scripts>
+- política de privacidad: <https://github.com/G00Z-G00Z/piano-video-scripts/blob/main/docs/privacidad.md>
+- dominio autorizado: `github.com`
+
+Puede que Google no acepte un dominio que no es tuyo, y hay personas que siguen bloqueadas aun con todo lleno. Si pasa, quédate en *Testing*.
 
 ## 3. Cliente OAuth
 
@@ -43,7 +55,7 @@ uv run piano-scripts auth
 
 1. Se abre el navegador (si no, abre la dirección que imprime).
 2. Elige la cuenta **y el canal** donde quieres subir.
-3. Si sale *Google hasn't verified this app*, pulsa **Advanced** → **Go to piano-scripts (unsafe)**. Es tu propia app.
+3. Si sale *Google hasn't verified this app*, pulsa **Advanced** → **Go to piano-scripts (unsafe)**, o **Continue**. Es tu propia app.
 4. Marca **todos** los permisos y pulsa **Continue**.
 
 El permiso queda en `secrets/google-token.json`. Pide tres alcances:
@@ -68,6 +80,6 @@ cp config/local.example.toml config/local.toml   # y pega ahí el identificador
 
 | Mensaje | Qué hacer |
 | --- | --- |
-| `falta secrets/google-token.json`, `el permiso caducó` o `faltan alcances` | Repite el paso 4. Si caduca cada semana, la app sigue en *Testing* |
+| `falta secrets/google-token.json`, `el permiso caducó` o `faltan alcances` | Repite el paso 4. En *Testing* esto pasa cada 7 días |
 | `accessNotConfigured` | Falta activar una de las dos APIs (paso 1) |
 | `youtubeSignupRequired` | Autorizaste una cuenta sin canal; repite el paso 4 |
