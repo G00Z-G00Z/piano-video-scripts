@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from string import Formatter
 
+from pydantic import BaseModel, ConfigDict, ValidationInfo, field_validator
+
 from piano_video_scripts.domain.errors import ConfigError
 
 PRIVACY = ("private", "unlisted", "public")
@@ -15,8 +17,11 @@ MAX_THUMBNAIL = 2 * 1024 * 1024
 THUMBNAIL_SUFFIXES = (".jpg", ".jpeg", ".png")
 
 
-@dataclass(frozen=True)
-class PublishSettings:
+class PublishSettings(BaseModel):
+    """The keys of a publish.toml. Validators raise ConfigError, which pydantic lets through."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
     privacy: str = "private"
     title: str = "{title} — {composer}"
     description: str = "{title}, de {composer}.\nAl piano: {pianist}."
@@ -27,6 +32,73 @@ class PublishSettings:
     thumbnail: Path | None = None
     language: str | None = None  # of the title and description
     playlist: str | None = None  # its title on the channel
+
+    @field_validator("privacy", mode="before")
+    @classmethod
+    def _privacy(cls, value):
+        if value not in PRIVACY:
+            raise ConfigError(f"privacy debe ser uno de {PRIVACY}")
+        return value
+
+    @field_validator("title", "description", mode="before")
+    @classmethod
+    def _template(cls, value, info: ValidationInfo):
+        if not isinstance(value, str) or not value.strip():
+            raise ConfigError(f"{info.field_name} debe ser un texto no vacío")
+        _check_template(value, info.field_name)
+        return value
+
+    @field_validator("tags", mode="before")
+    @classmethod
+    def _tags(cls, value):
+        if not isinstance(value, (list, tuple)) or not all(isinstance(tag, str) and tag.strip() for tag in value):
+            raise ConfigError("tags debe ser una lista de textos no vacíos")
+        for tag in value:
+            _check_template(tag, "tags")
+        return tuple(value)
+
+    @field_validator("category", mode="before")
+    @classmethod
+    def _category(cls, value):
+        if not isinstance(value, str) or not value.isdigit():
+            raise ConfigError('category debe ser el número de la categoría entre comillas ("10" es Música)')
+        return value
+
+    @field_validator("made_for_kids", "notify_subscribers", mode="before")
+    @classmethod
+    def _flag(cls, value, info: ValidationInfo):
+        if not isinstance(value, bool):
+            raise ConfigError(f"{info.field_name} debe ser true o false")
+        return value
+
+    @field_validator("thumbnail", mode="before")
+    @classmethod
+    def _thumbnail(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, (str, Path)):
+            raise ConfigError("thumbnail debe ser la ruta de una imagen")
+        if not str(value).strip():
+            return None
+        if Path(value).suffix.lower() not in THUMBNAIL_SUFFIXES:
+            raise ConfigError("thumbnail debe ser un .jpg o .png")
+        return Path(value)
+
+    @field_validator("language", mode="before")
+    @classmethod
+    def _language(cls, value):
+        if value is not None and (not isinstance(value, str) or not value.strip()):
+            raise ConfigError('language debe ser un código de idioma, como "es"')
+        return value
+
+    @field_validator("playlist", mode="before")
+    @classmethod
+    def _playlist(cls, value):
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise ConfigError("playlist debe ser el nombre de una lista de tu canal")
+        return value.strip() or None
 
 
 @dataclass(frozen=True)
@@ -52,47 +124,6 @@ def _check_template(template: str, name: str) -> None:
         if field not in PLACEHOLDERS or spec or conversion:
             known = ", ".join(f"{{{p}}}" for p in PLACEHOLDERS)
             raise ConfigError(f"{name}: {{{field}}} no existe; se puede usar {known}")
-
-
-def parse_publish(table: dict, language: object = None) -> PublishSettings:
-    """Validate the merged publish settings (their names were already checked)."""
-    values: dict = {}
-    for key, value in table.items():
-        if key == "privacy":
-            if value not in PRIVACY:
-                raise ConfigError(f"{key} debe ser uno de {PRIVACY}")
-        elif key in ("title", "description"):
-            if not isinstance(value, str) or not value.strip():
-                raise ConfigError(f"{key} debe ser un texto no vacío")
-            _check_template(value, key)
-        elif key == "tags":
-            if not isinstance(value, list) or not all(isinstance(tag, str) and tag.strip() for tag in value):
-                raise ConfigError(f"{key} debe ser una lista de textos no vacíos")
-            for tag in value:
-                _check_template(tag, key)
-            value = tuple(value)
-        elif key == "category":
-            if not isinstance(value, str) or not value.isdigit():
-                raise ConfigError(f'{key} debe ser el número de la categoría entre comillas ("10" es Música)')
-        elif key in ("made_for_kids", "notify_subscribers"):
-            if not isinstance(value, bool):
-                raise ConfigError(f"{key} debe ser true o false")
-        elif key == "playlist":
-            if not isinstance(value, str):
-                raise ConfigError(f"{key} debe ser el nombre de una lista de tu canal")
-            value = value.strip() or None
-        elif key == "thumbnail":
-            if not isinstance(value, str):
-                raise ConfigError(f"{key} debe ser la ruta de una imagen")
-            if not value.strip():
-                continue
-            value = Path(value)
-            if value.suffix.lower() not in THUMBNAIL_SUFFIXES:
-                raise ConfigError(f"{key} debe ser un .jpg o .png")
-        values[key] = value
-    if language is not None and (not isinstance(language, str) or not language.strip()):
-        raise ConfigError("language debe ser un código de idioma, como \"es\"")
-    return PublishSettings(**values, language=language)
 
 
 def tags_length(tags: tuple[str, ...]) -> int:

@@ -109,6 +109,29 @@ def test_bad_settings_are_named(tmp_path, content):
         load_piece(make_piece(tmp_path, content), DEFAULTS)
 
 
+def test_a_piece_changes_only_the_keys_it_names(tmp_path):
+    defaults = tmp_path / "defaults.toml"
+    defaults.write_text('privacy = "unlisted"\nplaylist = "Canal"\ntags = ["a"]\n', encoding="utf-8")
+    piece = make_piece(tmp_path, 'tags = ["b"]\n')
+    merged = load_piece(piece, defaults).publish
+    assert (merged.privacy, merged.playlist, merged.tags) == ("unlisted", "Canal", ("b",))
+    (piece / "publish.toml").unlink()
+    assert load_piece(piece, defaults).publish.tags == ("a",)
+
+
+def test_environment_variables_are_not_settings(tmp_path, monkeypatch):
+    monkeypatch.setenv("PRIVACY", "unlisted")
+    monkeypatch.setenv("title", "from the environment")
+    piece = load_piece(make_piece(tmp_path), DEFAULTS)
+    assert (piece.publish.privacy, piece.publish.title) == ("public", "{title} — {composer}")
+
+
+@pytest.mark.parametrize("content", ['made_for_kids = "no"', "category = 10", 'tags = "piano"', "title = ["])
+def test_wrong_types_and_broken_toml_are_config_errors(tmp_path, content):
+    with pytest.raises(ConfigError):
+        load_piece(make_piece(tmp_path, content), DEFAULTS)
+
+
 def test_thumbnail_is_relative_to_the_piece(tmp_path):
     (tmp_path / "t.png").write_bytes(b"x")
     piece = load_piece(make_piece(tmp_path, 'thumbnail = "t.png"\n'), DEFAULTS)
