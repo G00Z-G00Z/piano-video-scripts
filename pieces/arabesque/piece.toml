@@ -1,0 +1,13 @@
+[piece]
+title = "Arabesque"
+composer = "Friedrich Burgmüller"
+midi = "recording.mid"      # no va en git
+score = "score.musicxml"    # decide qué mano toca cada nota
+
+# The look comes from config/pipeline.toml; override here what differs, for example:
+# [style]
+# background = "background.jpg"   # relative to this folder
+
+[audio]
+source = "file"
+file = "recording.mp3"      # no va en git
