@@ -7,4 +7,4 @@
 - [x] T003 [US1] Mostrar todos los valores antes de confirmar
 - [x] T004 Permiso `youtube`; actualizar guías y privacidad
 - [x] T006 [US4] Guardar `youtube_url` en la pieza (con `tomlkit`)
-- [ ] T005 Volver a autorizar y probar una subida real con lista y miniatura (Edu)
+- [x] T005 Volver a autorizar y probar una subida real con lista y miniatura
