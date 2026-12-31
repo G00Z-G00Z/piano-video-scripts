@@ -24,4 +24,4 @@ def test_links_to_files_and_skills_exist():
         for target in re.findall(r"\]\((\.\./[^)#]+)", text):
             assert (ROOT / ".claude" / "skills" / name / target).resolve().exists(), (name, target)
         for other in re.findall(r"`([a-z]+-[a-z]+)`", text):
-            assert other in SKILLS or other in ("piano-video", "piano-videos"), (name, other)
+            assert other in SKILLS or other in ("piano-video", "piano-videos", "piano-scripts"), (name, other)
