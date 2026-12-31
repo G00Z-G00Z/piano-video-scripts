@@ -37,4 +37,4 @@ pieces/<pieza>/   piece.toml, narration.toml, publish.toml, score, fondo
 
 - Un cliente OAuth de escritorio en modo *Testing* con Edu como usuario de prueba: el permiso caduca a los 7 días ([guía](../../docs/google.md)).
 - Alcances: `drive.readonly`, `drive.file` y `youtube` ([spec 002](../002-datos-de-youtube/spec.md)). Falta comprobar qué advertencia muestra Google para `drive.readonly`.
-- Falta confirmar con una subida real que YouTube no bloquea como privados los videos subidos por API.
+- Los videos subidos por API se pueden hacer públicos (comprobado con una subida real).
