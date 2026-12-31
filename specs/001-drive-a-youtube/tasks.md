@@ -18,7 +18,7 @@
 ## Con tu ayuda
 
 - [x] T007 Crear el proyecto de Google Cloud y autorizar (Edu)
-- [ ] T008 Primera subida real a Drive y a YouTube
+- [x] T008 Primera subida real a Drive y a YouTube
 
 ## Después
 
