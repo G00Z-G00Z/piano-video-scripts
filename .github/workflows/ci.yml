@@ -13,11 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build as the runner's user
-        run: |
-          echo "HOST_UID=$(id -u)" >> "$GITHUB_ENV"
-          echo "HOST_GID=$(id -g)" >> "$GITHUB_ENV"
-          docker compose build
-      - name: Unit tests
-        run: docker compose run --rm --build test
-      - run: docker compose run --rm scripts publish pieces/example --video output/example/example.mp4 --dry-run
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run pytest
+      - run: uv run piano-scripts upload arabesque --to youtube --dry-run

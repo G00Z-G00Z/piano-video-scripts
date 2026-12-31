@@ -1,5 +1,0 @@
-# Pieza de ejemplo: obra en dominio público, solo metadatos (sin grabación ni video).
-[piece]
-title = "Gymnopédie No. 1"
-composer = "Erik Satie"
-midi = "recording.mid"  # no va en git
