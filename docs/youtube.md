@@ -4,7 +4,7 @@
 
 ```bash
 uv run piano-scripts upload <pieza>                  # a tu Drive (por defecto)
-uv run piano-scripts upload <pieza> --to youtube     # a YouTube, privado
+uv run piano-scripts upload <pieza> --to youtube     # a YouTube (público, según config/publish.toml)
 ```
 
 Sube `output/<pieza>/<pieza>.mp4`. Antes muestra qué va a enviar y pregunta `¿Subir este video? [s/N]`; solo sube con `s` o `si`. Sin terminal (cron, CI) no sube nada salvo con `--yes`, y `--yes` solo se usa si ya aprobaste ese archivo.
