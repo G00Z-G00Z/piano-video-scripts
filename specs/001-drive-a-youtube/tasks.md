@@ -13,6 +13,7 @@
 - [x] T004 [US3] `fetch` desde Drive
 - [x] T005 [US4] `background`
 - [x] T006 Guía de Google (`docs/google.md`)
+- [x] T011 Fijar la CLI de video en `v0.3.0` (`README.md`, `adapters/video_cli.py`)
 
 ## Con tu ayuda
 
