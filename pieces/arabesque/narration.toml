@@ -1,0 +1,44 @@
+# DRAFT - BORRADOR pendiente de aprobación. No publicar el video con este guion sin el visto bueno.
+# start/end: seconds of the piece (0 = first note; negative = before it). Sources: https://github.com/G00Z-G00Z/piano-video-pipeline/blob/main/docs/guion-arabesque.md
+
+[[card]]
+start = -3.0
+end = 7.5
+side = "left"
+es = "Friedrich Burgmüller (1806–1874): nacido en Ratisbona, vivió en París desde 1832."
+en = "Friedrich Burgmüller (1806–1874): born in Regensburg, living in Paris from 1832."
+
+[[card]]
+start = 8.0
+end = 15.5
+side = "left"
+es = "Escucha: la izquierda marca acordes cortos y la derecha corre. Tonalidad: la menor."
+en = "Listen: short chords in the left hand, running notes in the right. A minor."
+
+[[card]]
+start = 16.0
+end = 23.8
+side = "left"
+es = "Ahora cambian los papeles: las notas rápidas pasan a la mano izquierda."
+en = "Now they swap roles: the fast notes move to the left hand."
+
+[[card]]
+start = 25.5
+end = 35.5
+side = "left"
+es = "«Arabesco»: un adorno de líneas entrelazadas, inspirado en el arte islámico."
+en = "“Arabesque”: an ornament of interlacing lines, inspired by Islamic art."
+
+[[card]]
+start = 37.0
+end = 46.5
+side = "left"
+es = "Es la n.º 2 de los 25 estudios Op. 100 (1851), pensados para manos pequeñas."
+en = "It is No. 2 of the 25 Études, Op. 100 (1851), written for small hands."
+
+[[card]]
+start = 48.0
+end = 56.0
+side = "left"
+es = "Final: la derecha sube muy alto y las dos manos bajan juntas."
+en = "Ending: the right hand climbs high, then both hands run down together."
