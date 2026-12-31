@@ -52,7 +52,7 @@
 - **FR-004**: En YouTube la privacidad DEBE ser `private` salvo que se pida otra al llamar o en el `publish.toml`.
 - **FR-005**: `upload` DEBE pedir confirmación antes de tocar las credenciales; `--yes` la salta.
 - **FR-006**: DEBE anotar cada subida y no repetir archivo y destino salvo `--again`.
-- **FR-007**: DEBE pedir los permisos mínimos: leer Drive, escribir solo sus propios archivos en Drive y subir a YouTube.
+- **FR-007**: DEBE pedir los permisos mínimos: leer Drive, escribir solo sus propios archivos en Drive y manejar YouTube (ampliado en la [spec 002](../002-datos-de-youtube/spec.md)).
 - **FR-008**: Ningún identificador de carpeta ni credencial DEBE quedar en git.
 - **FR-009**: Cada comando DEBE terminar con 0 si salió bien y distinto de 0 si no.
 

@@ -35,5 +35,5 @@ pieces/<pieza>/   piece.toml, narration.toml, publish.toml, score, fondo
 ## Google
 
 - Un cliente OAuth de escritorio, publicado *In production*.
-- Alcances: `drive.readonly`, `drive.file` y `youtube.upload`. Falta comprobar qué advertencia muestra Google para `drive.readonly`.
+- Alcances: `drive.readonly`, `drive.file` y `youtube` ([spec 002](../002-datos-de-youtube/spec.md)). Falta comprobar qué advertencia muestra Google para `drive.readonly`.
 - Falta confirmar con una subida real que YouTube no bloquea como privados los videos subidos por API.

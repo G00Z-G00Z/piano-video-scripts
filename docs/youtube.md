@@ -22,9 +22,17 @@ Sube `output/<pieza>/<pieza>.mp4`. Antes muestra qué va a enviar y pregunta `¿
 
 Cada subida queda en `output/<pieza>/uploads.json`, por archivo y destino. Si generas de nuevo el video, se sube como uno nuevo y avisa del anterior.
 
-## Título, descripción y miniatura
+## Título, descripción, miniatura, lista y privacidad
 
-Título y compositor salen de `piece.toml`; el pianista, de `config/channel.toml`. Lo demás, de [`config/publish.toml`](../config/publish.toml) y del `publish.toml` de la pieza. Las claves están en el [contrato](../specs/001-drive-a-youtube/contracts/publish-toml.md). Las miniaturas propias piden [verificar el canal con un teléfono](https://www.youtube.com/verify).
+Título y compositor salen de `piece.toml`; el pianista, de `config/channel.toml`. Lo demás, de [`config/publish.toml`](../config/publish.toml) y del `publish.toml` de la pieza. Las claves están en el [contrato](../specs/001-drive-a-youtube/contracts/publish-toml.md). Por ejemplo, en el `publish.toml` de una pieza:
+
+```toml
+title = "{title} — {composer} | Piano"
+playlist = "Nombre de tu lista"   # ya debe existir en el canal
+privacy = "public"
+```
+
+Con `--dry-run` ves el resultado sin subir nada. La miniatura es `output/<pieza>/<pieza>.jpg` si existe, o la que diga `thumbnail`. Las miniaturas propias piden [verificar el canal con un teléfono](https://www.youtube.com/verify).
 
 ## Límites de Google
 

@@ -76,7 +76,10 @@ def folder_id(value: str) -> str:
     return found[1] if found else value
 
 
-def load_piece(piece_dir: Path, defaults: Path, overrides: dict | None = None) -> Piece:
+def load_piece(
+    piece_dir: Path, defaults: Path, overrides: dict | None = None, thumbnail: Path | None = None
+) -> Piece:
+    """`thumbnail` is used when it exists and no settings file says anything about it."""
     settings = _layer(defaults, (*KEYS, "drive_folder"))
     settings.pop("drive_folder", None)
     about = _read(piece_dir / "piece.toml").get("piece")
@@ -85,6 +88,8 @@ def load_piece(piece_dir: Path, defaults: Path, overrides: dict | None = None) -
     if (own := piece_dir / "publish.toml").exists():
         settings |= _layer(own, KEYS)
     settings |= overrides or {}
+    if "thumbnail" not in settings and thumbnail and thumbnail.is_file():
+        settings["thumbnail"] = str(thumbnail.resolve())
     publish = parse_publish(settings, settings.pop("language", None))
     if thumbnail := publish.thumbnail:
         if not thumbnail.is_file():

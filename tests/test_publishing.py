@@ -36,6 +36,17 @@ def metadata(who: str = "P", **settings):
 class FakeYouTube:
     def __init__(self, privacy=None, thumbnail_error=False):
         self.uploads, self.thumbnails, self.privacy, self.thumbnail_error = [], [], privacy, thumbnail_error
+        self.listed, self.playlist_error = [], False
+
+    def find_playlist(self, title):
+        if title != "Clásicos":
+            raise PublishError("no hay una lista")
+        return "PL1"
+
+    def add_to_playlist(self, playlist_id, video_id):
+        if self.playlist_error:
+            raise PublishError("403")
+        self.listed.append((playlist_id, video_id))
 
     def upload(self, video, metadata):
         self.uploads.append(video)
@@ -126,6 +137,46 @@ def test_a_video_is_uploaded_once_per_destination(tmp_path):
     assert entries[0]["privacy"] == "private" and len(entries[0]["sha256"]) == 64
 
 
+def test_the_thumbnail_next_to_the_video_is_the_default(tmp_path):
+    default = tmp_path / "v.jpg"
+    default.write_bytes(b"x")
+    piece = make_piece(tmp_path)
+    assert load_piece(piece, DEFAULTS, thumbnail=default).publish.thumbnail == default
+    make_piece(tmp_path, 'thumbnail = ""\n')
+    assert load_piece(piece, DEFAULTS, thumbnail=default).publish.thumbnail is None
+    (tmp_path / "own.png").write_bytes(b"x")
+    make_piece(tmp_path, 'thumbnail = "own.png"\n')
+    assert load_piece(piece, DEFAULTS, thumbnail=default).publish.thumbnail == tmp_path / "own.png"
+
+
+def test_a_piece_overrides_or_removes_the_channel_playlist(tmp_path):
+    defaults = tmp_path / "defaults.toml"
+    defaults.write_text('playlist = "Canal"\n', encoding="utf-8")
+    assert load_piece(make_piece(tmp_path), defaults).publish.playlist == "Canal"
+    assert load_piece(make_piece(tmp_path, 'playlist = "Otra"'), defaults).publish.playlist == "Otra"
+    assert load_piece(make_piece(tmp_path, 'playlist = ""'), defaults).publish.playlist is None
+
+
+def test_the_video_goes_to_the_playlist_and_a_wrong_name_uploads_nothing(tmp_path):
+    video = tmp_path / "v.mp4"
+    video.write_bytes(b"one")
+    fake, warnings = FakeYouTube(), []
+    log = UploadLog(tmp_path / "uploads.json")
+    publish = PublishVideo(log, lambda *_: None, lambda _: None, warnings.append)
+
+    def to(playlist):
+        return ToYouTube(lambda: fake, metadata(), None, playlist, lambda _: None, warnings.append)
+
+    with pytest.raises(PublishError, match="no hay"):
+        publish(video, to("Otra"))
+    assert not fake.uploads and not log.entries()
+    publish(video, to("Clásicos"))
+    assert fake.listed == [("PL1", "id1")] and not warnings
+    fake.playlist_error = True
+    publish(video, to("Clásicos"), again=True)
+    assert "no entró a la lista" in warnings[0] and len(log.entries()) == 2
+
+
 def test_a_failed_thumbnail_keeps_the_record_and_privacy_changes_are_told(tmp_path):
     video = tmp_path / "v.mp4"
     video.write_bytes(b"one")
@@ -133,7 +184,7 @@ def test_a_failed_thumbnail_keeps_the_record_and_privacy_changes_are_told(tmp_pa
     fake = FakeYouTube("private", thumbnail_error=True)
     log = UploadLog(tmp_path / "uploads.json")
     PublishVideo(log, lambda *_: None, lambda _: None, warnings.append)(
-        video, ToYouTube(lambda: fake, metadata(privacy="public"), tmp_path / "t.png", lambda _: None, warnings.append)
+        video, ToYouTube(lambda: fake, metadata(privacy="public"), tmp_path / "t.png", None, lambda _: None, warnings.append)
     )
     assert "se pidió public" in warnings[0] and "miniatura" in warnings[1]
     assert log.entries()[0]["id"] == "id1"
@@ -169,7 +220,7 @@ def test_youtube_shows_what_it_sends_and_is_private(tmp_path, monkeypatch, capsy
     code, built = run_upload(tmp_path, monkeypatch, Terminal("s\n"), "--to", "youtube")
     assert code == 0 and isinstance(built[0], FakeYouTube)
     out = capsys.readouterr().out
-    for shown in ("título: T — C", "Eduardo Gómez", "etiquetas: piano", "privacidad: private"):
+    for shown in ("título: T — C", "Eduardo Gómez", "etiquetas: piano", "privacidad: private", "lista de reproducción: ninguna"):
         assert shown in out
 
 

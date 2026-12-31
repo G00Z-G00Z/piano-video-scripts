@@ -18,4 +18,7 @@ tags = ["piano", "música clásica", "classical piano", "{composer}", "{title}"]
 category = "10"  # Música
 made_for_kids = false
 notify_subscribers = true
+# Lista de reproducción de tu canal, por su nombre. Ya debe existir. "" es ninguna.
+playlist = ""
+# Si no pones nada y existe output/<pieza>/<pieza>.jpg, esa es la miniatura.
 # thumbnail = "miniatura.jpg"  # jpg o png de hasta 2 MB, relativa a este archivo
