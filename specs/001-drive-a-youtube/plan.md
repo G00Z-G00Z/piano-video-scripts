@@ -1,58 +1,36 @@
-# Plan: de Drive a YouTube
+# Plan: scripts del canal
 
 **Spec**: [spec.md](spec.md) | **Fecha**: 2026-12-30
 
 ## Contexto técnico
 
-- **Lenguaje**: Python 3.12 con `uv`, como el pipeline.
-- **Dependencias**: cliente oficial de Google (Drive y YouTube). La imagen parte de `piano-video-pipeline` y llama a `piano-video`.
-- **Estado**: un JSON por pieza en una carpeta montada. Sin base de datos.
-- **Plataforma**: Docker, todo en local.
+- Python 3.12 con `uv`; se corre con `uv run piano-scripts ...` desde el repo. Sin Docker propio: el video lo hace `piano-video`, que ya usa Docker.
+- Cliente oficial de Google para Drive y YouTube; Pillow para fondos.
+- Registro de subidas en `output/<pieza>/uploads.json`. Sin base de datos.
 
 ## Flujo
 
 ```mermaid
 flowchart LR
-    D[Drive: grabación] -->|fetch| L[carpeta de la pieza]
-    C[repo: configuración y guion] --> L
-    L -->|render: piano-video| V[MP4]
+    D[Drive: grabaciones] -->|fetch| P[pieces/pieza]
+    P -->|render: piano-video| V[output/pieza.mp4]
     V --> R{Edu revisa}
-    R -->|cambios| C
-    R -->|publish y confirmar| P[publish]
-    P -->|A| Y[YouTube público]
-    P -.->|B| Dv[Drive] -.-> N[n8n] -.-> Y
+    R -->|upload, confirma| Dv[Drive: videos]
+    R -->|upload --to youtube| Y[YouTube privado]
+    Dv -.-> N[n8n, después] -.-> Y
 ```
-
-Extraer (`fetch`), transformar (`render`) y cargar (`publish`). `run` encadena las dos primeras; publicar va aparte porque pide confirmación.
 
 ## Estructura
 
 ```text
 src/piano_video_scripts/
-  domain/       # estados, datos de publicación
-  application/  # fetch, render, publish, run
-  adapters/     # drive, local, video_cli, youtube, state
-  cli.py
-config/          # etl.toml y el pipeline.toml del canal
-pieces/<pieza>/  # piece.toml, narration.toml, publish.toml
-Dockerfile       # FROM piano-video-pipeline
-tests/
+  domain/  application/  adapters/  cli.py
+config/   channel.toml, publish.toml, local.example.toml
+pieces/<pieza>/   piece.toml, narration.toml, publish.toml, score, fondo
 ```
-
-## Código que ya existe
-
-Traído del [PR #1](https://github.com/G00Z-G00Z/piano-video-pipeline/pull/1) a `src/piano_video_scripts/`, con sus pruebas y [la guía de Google Cloud](../../docs/youtube.md):
-
-- `piano-scripts auth` y `piano-scripts publish <pieza> --video ARCHIVO` (con `--dry-run`, `--privacy`, `--again` y `--yes`).
-- Pregunta antes de subir y sube como `public` por defecto (FR-005 y FR-010).
-- El registro de subidas está en `output/<pieza>/youtube.json`.
 
 ## Google
 
-- Un proyecto de Google Cloud con un cliente OAuth de tipo escritorio, publicado *In production* (en *Testing* el permiso caduca a los 7 días).
-- Alcances `drive.readonly` y `youtube.upload` (el camino B además escribe en Drive). Falta comprobar qué advertencia o verificación pide Google para `drive.readonly` en una app personal.
-- Falta confirmar con la primera subida real que los videos por API ya no quedan bloqueados como privados. Si siguieran bloqueados, no se podría publicar por API sin pasar la auditoría de Google.
-
-## n8n
-
-Queda para después. Según la [decisión pendiente](spec.md#decisión-pendiente-quién-sube), n8n sube el video desde Drive o no interviene.
+- Un cliente OAuth de escritorio, publicado *In production*.
+- Alcances: `drive.readonly`, `drive.file` y `youtube.upload`. Falta comprobar qué advertencia muestra Google para `drive.readonly`.
+- Falta confirmar con una subida real que YouTube no bloquea como privados los videos subidos por API.
