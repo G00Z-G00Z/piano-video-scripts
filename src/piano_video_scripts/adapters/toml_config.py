@@ -143,6 +143,14 @@ def save_youtube_url(piece_dir: Path, url: str) -> None:
     path.write_text(tomlkit.dumps(document), encoding="utf-8")
 
 
+def remove_youtube_url(piece_dir: Path) -> None:
+    """Forget the link in the piece's publish.toml, keeping everything else."""
+    path = piece_dir / "publish.toml"
+    document = tomlkit.parse(path.read_text(encoding="utf-8"))
+    del document[LINK]
+    path.write_text(tomlkit.dumps(document), encoding="utf-8")
+
+
 def pianist(channel: Path) -> str:
     """channel.pianist of the video CLI's config layer; "" if it has none."""
     value = _load(_ChannelFile, channel).channel.pianist

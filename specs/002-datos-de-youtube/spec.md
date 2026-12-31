@@ -43,8 +43,8 @@ Volver a subir crea otro video: el anterior no se borra ni se modifica.
 - **FR-005**: Cada subida DEBE seguir preguntando sí o no (001, FR-005).
 - **FR-006**: El permiso de YouTube DEBE ser `youtube` en lugar de `youtube.upload` (cambia 001, FR-007): según la definición de la API de Google (`youtube/v3`, revisión 20261222), `playlists.list` no acepta `youtube.upload` y `playlistItems.insert` tampoco. Hay que volver a autorizar.
 
-`youtube` permite también editar y borrar videos. El programa solo sube, pone la miniatura, lee los nombres de las listas y agrega el video a una.
+`youtube` permite también editar y borrar videos. Cambiar y borrar es la [spec 003](../003-cambiar-borrar-y-skills/spec.md).
 
 ## Fuera de alcance
 
-Cambiar un video ya subido, crear listas, programar la publicación y generar la miniatura (es de la CLI de video).
+Cambiar un video ya subido ([spec 003](../003-cambiar-borrar-y-skills/spec.md)), crear listas, programar la publicación y generar la miniatura (es de la CLI de video).

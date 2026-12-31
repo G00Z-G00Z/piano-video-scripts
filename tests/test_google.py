@@ -107,3 +107,16 @@ def test_a_token_without_all_the_scopes_is_refused(tmp_path):
     (tmp_path / google.TOKEN).write_text(json.dumps({"scopes": google.SCOPES[:1]}))
     with pytest.raises(ScriptsError, match="alcances"):
         google.credentials(tmp_path)
+
+
+def test_youtube_reads_updates_and_deletes():
+    adapter, http = client(YouTube, "youtube", (OK, '{"items": [{"id": "xyz"}]}'), (OK, "{}"), ({"status": "204"}, ""))
+    assert adapter.get("xyz") == {"id": "xyz"}
+    adapter.update("xyz", {"snippet": {"title": "T"}})
+    adapter.delete("xyz")
+    assert [method for _, method, _, _ in http.request_sequence] == ["GET", "PUT", "DELETE"]
+    assert "part=snippet&" in http.request_sequence[1][0]
+    assert json.loads(http.request_sequence[1][2]) == {"id": "xyz", "snippet": {"title": "T"}}
+    adapter, _ = client(YouTube, "youtube", (OK, '{"items": []}'))
+    with pytest.raises(PublishError, match="no tiene el video"):
+        adapter.get("xyz")

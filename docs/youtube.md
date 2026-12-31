@@ -36,6 +36,24 @@ privacy = "public"
 
 Con `--dry-run` ves el resultado sin subir nada. La miniatura es `output/<pieza>/<pieza>.jpg` si existe, o la que diga `thumbnail`. Las miniaturas propias piden [verificar el canal con un teléfono](https://www.youtube.com/verify).
 
+## Cambiar o borrar
+
+```bash
+uv run piano-scripts update <pieza>     # compara con YouTube, muestra antes y después, y pregunta
+uv run piano-scripts delete <pieza>     # muestra qué video es y pregunta; no se puede deshacer
+```
+
+El video es el de `youtube_url` de la pieza; con `--url ENLACE` es otro. Con `--dry-run` solo se lee y se muestra.
+
+| Opción | Para qué |
+| --- | --- |
+| `update --privacy private\|unlisted\|public` | Cambiar la visibilidad. Sin esto no se toca, diga lo que diga el TOML |
+| `update --thumbnail` | Volver a subir la miniatura |
+| `update --yes` | No preguntar; solo si ya aprobaste los cambios |
+| `delete --confirm ID` | Sin terminal: repetir el id del video que apruebas borrar |
+
+`update` no cambia la lista de reproducción ni el archivo de video (YouTube no deja reemplazarlo). `delete` quita `youtube_url` y el registro de esa subida; no borra copias en Drive ni en `output/`.
+
 ## Límites de Google
 
 - Los videos subidos por API desde proyectos sin auditar [ya no quedan bloqueados como privados](https://developers.google.com/youtube/v3/revision_history) (comprobado: se pudieron hacer públicos). Si YouTube aplica otra privacidad que la pedida, el programa avisa.

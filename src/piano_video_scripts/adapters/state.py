@@ -23,11 +23,19 @@ class UploadLog:
         return entries
 
     def append(self, entry: dict) -> None:
-        entries = [*self.entries(), entry]
+        self._write([*self.entries(), entry])
+
+    def _write(self, entries: list[dict]) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.path.with_suffix(".tmp")
         temporary.write_text(json.dumps({"uploads": entries}, indent=2) + "\n", encoding="utf-8")
         temporary.replace(self.path)
+
+    def forget(self, video_id: str) -> None:
+        """Drop a deleted video, so the same file can be uploaded again."""
+        entries = self.entries()
+        if (kept := [entry for entry in entries if entry.get("id") != video_id]) != entries:
+            self._write(kept)
 
     @staticmethod
     def digest(video: Path) -> str:

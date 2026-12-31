@@ -9,8 +9,10 @@ from piano_video_scripts.adapters.drive import Drive
 from piano_video_scripts.adapters.state import UploadLog
 from piano_video_scripts.adapters.youtube import YouTube
 from piano_video_scripts.application.fetch import fetch_recording
+from piano_video_scripts.application.manage import delete_video, update_video
 from piano_video_scripts.application.publish import PublishVideo, ToDrive, ToYouTube
 from piano_video_scripts.domain.errors import ConfigError, PublishError, ScriptsError
+from piano_video_scripts.domain.managing import video_id
 from piano_video_scripts.domain.publishing import PRIVACY, build_metadata
 
 CHANNEL = Path("config/channel.toml")
@@ -50,7 +52,23 @@ def _parser() -> argparse.ArgumentParser:
     background = command("background", "genera un fondo 1920x1080 en la pieza")
     background.add_argument("--colors", required=True, help='arriba y abajo, como "#101a3c,#0f4c5c"')
 
-    for sub in (auth, fetch, upload):
+    update = command("update", "cambia en YouTube los datos de un video ya subido, tras confirmar")
+    update.add_argument("--privacy", choices=PRIVACY, help="sin esto, la privacidad no se toca")
+    update.add_argument("--thumbnail", action="store_true", help="vuelve a subir la miniatura")
+    update.add_argument("--video", type=Path, help="junto a él está la miniatura, si no es output/<pieza>")
+    update.add_argument("--config", type=Path, default=PUBLISH, help="valores por defecto al subir")
+    update.add_argument("--dry-run", action="store_true", help="lee el video y muestra los cambios, sin hacerlos")
+    update.add_argument("--yes", action="store_true", help="cambia sin pedir confirmación")
+
+    delete = command("delete", "borra un video de YouTube para siempre, tras confirmar")
+    delete.add_argument("--confirm", metavar="ID", help="sin terminal: el id del video que apruebas borrar")
+    delete.add_argument("--dry-run", action="store_true", help="solo muestra qué video se borraría")
+    delete.add_argument("--output", type=Path, help="carpeta del registro de subidas (output/<pieza>)")
+
+    for sub in (update, delete):
+        sub.add_argument("--url", help="otro video, en lugar del youtube_url de la pieza")
+
+    for sub in (auth, fetch, upload, update, delete):
         sub.add_argument("--secrets", type=Path, default=Path("secrets"), help="client_secret.json y el permiso")
     return parser
 
@@ -62,6 +80,10 @@ def _piece(value: str) -> Path:
         if candidate.is_dir():
             return candidate
     raise ConfigError(f"no existe la pieza {value!r} (la pieza va antes que las opciones)")
+
+
+class _DryRun(Exception):
+    """Stops update or delete right before anything changes."""
 
 
 def _warn(message: str) -> None:
@@ -167,6 +189,92 @@ def _upload(args: argparse.Namespace) -> int:
     return 0
 
 
+def _target(args: argparse.Namespace, piece_dir: Path) -> str:
+    """The id of the video that update or delete is about."""
+    url = args.url or toml_config.youtube_url(piece_dir)
+    if not url:
+        raise ConfigError(f"{piece_dir / 'publish.toml'} no tiene youtube_url; indica el video con --url")
+    return video_id(url)
+
+
+def _ask(question: str, lines: list[str], hint: str) -> None:
+    """Show what would happen; raise PublishError unless the answer is yes."""
+    print(*lines, sep="\n")
+    if not sys.stdin or not sys.stdin.isatty():
+        raise PublishError(f"no se cambió nada: no hay una terminal para confirmar; {hint}")
+    if not _yes(question):
+        raise PublishError("cancelado, no se cambió nada")
+
+
+def _update(args: argparse.Namespace) -> int:
+    piece_dir = _piece(args.piece)
+    name = piece_dir.resolve().name
+    identifier = _target(args, piece_dir)
+    video = args.video or Path("output") / name / f"{name}.mp4"
+    piece = toml_config.load_piece(piece_dir, args.config, None, video.with_suffix(".jpg"))
+    metadata = build_metadata(piece.publish, piece.title, piece.composer, toml_config.pianist(CHANNEL))
+    if args.thumbnail and not piece.publish.thumbnail:
+        raise ConfigError(f"no hay miniatura: genera {video.with_suffix('.jpg')} o ponla en publish.toml")
+
+    def confirm(lines: list[str]) -> None:
+        if args.dry_run:
+            print(*lines, sep="\n")
+            raise _DryRun
+        if args.yes:
+            print(*lines, sep="\n")
+        else:
+            _ask("¿Aplicar estos cambios? [s/N] ", lines, "usa --yes si ya los aprobaste")
+
+    try:
+        changed = update_video(
+            YouTube.connect(args.secrets),
+            identifier,
+            metadata,
+            confirm,
+            privacy=args.privacy,
+            thumbnail=piece.publish.thumbnail if args.thumbnail else None,
+        )
+    except _DryRun:
+        print("ok: simulación, no se cambió nada")
+        return 0
+    print(f"ok: https://youtu.be/{identifier}" + ("" if changed else " ya estaba así, no se cambió nada"))
+    return 0
+
+
+def _delete(args: argparse.Namespace) -> int:
+    piece_dir = _piece(args.piece)
+    identifier = _target(args, piece_dir)
+    log = UploadLog((args.output or Path("output") / piece_dir.resolve().name) / "uploads.json")
+
+    def confirm(lines: list[str]) -> None:
+        shown = ["SE VA A BORRAR PARA SIEMPRE (no se puede deshacer):", *lines]
+        if args.dry_run:
+            print(*shown, sep="\n")
+            raise _DryRun
+        if args.confirm is None:
+            _ask("¿Borrar este video? [s/N] ", shown, f"si ya lo aprobaste, usa --confirm {identifier}")
+            return
+        print(*shown, sep="\n")
+        if args.confirm != identifier:
+            raise PublishError(f"--confirm {args.confirm} no es el id de este video; no se borró nada")
+
+    try:
+        delete_video(YouTube.connect(args.secrets), identifier, confirm)
+    except _DryRun:
+        print("ok: simulación, no se borró nada")
+        return 0
+    print(f"ok: borrado https://youtu.be/{identifier}")
+    try:
+        log.forget(identifier)
+        link = toml_config.youtube_url(piece_dir)
+        if link and video_id(link) == identifier:
+            toml_config.remove_youtube_url(piece_dir)
+            print(f"enlace quitado de {piece_dir / 'publish.toml'}")
+    except (ScriptsError, OSError, ValueError) as error:
+        _warn(f"el video se borró, pero no se pudieron actualizar los registros: {error}")
+    return 0
+
+
 def _background(args: argparse.Namespace) -> int:
     from piano_video_scripts.adapters.background import gradient
 
@@ -182,7 +290,14 @@ def main(argv: list[str] | None = None) -> int:
     args, extra = parser.parse_known_args(argv)
     if extra and args.command != "render":
         parser.error(f"argumentos desconocidos: {' '.join(extra)}")
-    handlers = {"auth": _auth, "fetch": _fetch, "upload": _upload, "background": _background}
+    handlers = {
+        "auth": _auth,
+        "fetch": _fetch,
+        "upload": _upload,
+        "update": _update,
+        "delete": _delete,
+        "background": _background,
+    }
     try:
         if args.command == "render":
             return _render(args, extra)

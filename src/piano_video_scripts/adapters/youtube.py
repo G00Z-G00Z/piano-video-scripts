@@ -62,6 +62,24 @@ class YouTube:
         except (KeyError, TypeError, AttributeError):
             raise PublishError(f"respuesta inesperada de YouTube: {response}") from None
 
+    def get(self, video_id: str) -> dict:
+        """The video as YouTube has it now."""
+        request = self.service.videos().list(part="snippet,status,statistics", id=video_id)
+        answer = google.call(lambda: request.execute(num_retries=google.RETRIES), "YouTube", PublishError)
+        if not answer.get("items"):
+            raise PublishError(f"YouTube no tiene el video {video_id}, o es privado de otra cuenta")
+        return answer["items"][0]
+
+    def update(self, video_id: str, parts: dict) -> None:
+        """Replace whole parts: what a part leaves out, YouTube may clear."""
+        request = self.service.videos().update(part=",".join(parts), body={"id": video_id, **parts})
+        google.call(lambda: request.execute(num_retries=google.RETRIES), "YouTube", PublishError)
+
+    def delete(self, video_id: str) -> None:
+        # no retries: the answer to a second try would hide whether the first one deleted it
+        request = self.service.videos().delete(id=video_id)
+        google.call(request.execute, "YouTube", PublishError, "revisa YouTube Studio antes de repetir")
+
     def set_thumbnail(self, video_id: str, image: Path) -> None:
         from googleapiclient.http import MediaFileUpload
 

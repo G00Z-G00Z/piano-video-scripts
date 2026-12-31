@@ -26,13 +26,19 @@ uv run piano-scripts upload arabesque    # lo muestra, pregunta y sube a Drive
 
 - `render arabesque --preview 20` saca el cuadro del segundo 20. Cualquier otro argumento llega tal cual a `piano-video` (`--speed 0.4`, `--audio synth`).
 - `upload arabesque --to youtube` sube a YouTube como público y a la lista «Mi camino en el piano», según `config/publish.toml`; pregunta antes. [Más opciones](docs/youtube.md).
+- `update arabesque` cambia en YouTube título, descripción, etiquetas y, con `--privacy`, la visibilidad; `delete arabesque` borra el video. Los dos preguntan antes. [Detalle](docs/youtube.md#cambiar-o-borrar).
 - `background arabesque --colors "#101a3c,#0f4c5c"` genera un fondo y dice qué poner en `piece.toml`.
+
+## Con Claude Code
+
+Abre Claude Code en este repo y pide lo que quieras hacer: «quiero un video nuevo de la Ballade», «cambia la descripción del Arabesque». Las [skills](docs/skills.md) le dicen cómo.
 
 ## Qué hay
 
 | Carpeta | Contenido |
 | --- | --- |
 | `pieces/<pieza>/` | `piece.toml`, `narration.toml`, `publish.toml`, partitura y fondo |
+| `skills/` | Skills para Claude Code (copia instalada en `.claude/skills/`) |
 | `config/` | `channel.toml` (video), `publish.toml` (subida), `local.toml` (fuera de git) |
 
 Pruebas: `uv run pytest`.
@@ -41,10 +47,12 @@ Pruebas: `uv run pytest`.
 
 - [Subir una canción nueva](docs/nueva-cancion.md)
 - [Configurar Google](docs/google.md)
-- [Subir videos](docs/youtube.md)
+- [Subir, cambiar y borrar videos](docs/youtube.md)
+- [Skills](docs/skills.md)
 - [Constitución](.specify/memory/constitution.md)
 - [Spec](specs/001-drive-a-youtube/spec.md), [plan](specs/001-drive-a-youtube/plan.md) y [tareas](specs/001-drive-a-youtube/tasks.md)
 - [Datos del video en YouTube](specs/002-datos-de-youtube/spec.md)
+- [Cambiar, borrar y skills](specs/003-cambiar-borrar-y-skills/spec.md)
 
 ## Licencia
 

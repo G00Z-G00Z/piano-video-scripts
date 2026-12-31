@@ -1,0 +1,90 @@
+{
+  "skills": {
+    "actualizar-video": {
+      "computedHash": "89626e08fe07e17dd7f780db025de58516412dc35df69bed085e39890e826f5b",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "borrar-video": {
+      "computedHash": "5509d038c0c14b0509479b272d5c0aa0e85d579102f1c91a618cc791eeeb771e",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "buscar-fondo": {
+      "computedHash": "cfa93110f328d97d3aa2c95ac9507cb1bcc6305209f77b51b970cfcd2282b6ef",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "buscar-partitura": {
+      "computedHash": "cbfad5ebd208f7318e3a35b9cbba797b392c9d29c0355311778e238140e88969",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "descargar-grabacion": {
+      "computedHash": "d957dd6047c93d227f271c37435bb2a80305ce7673e9fc65cc40d0fd91a024b3",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "elegir-estilo": {
+      "computedHash": "0159e3bda4317c0737b7409aea54d024382ba6b516141288dbcee6f42e40fc7a",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "escribir-descripcion": {
+      "computedHash": "ad0dfd295ebb8453950a596d63cc84ba56d9821fd47f87f53573f8a20da9e2a0",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "escribir-guion": {
+      "computedHash": "e436cb03ac9f2479998a223b941e934e538a1b8a21101cf9c364315a2a807245",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "estructura-repo": {
+      "computedHash": "111c1c262888748b1d4f8746ca552d56e0d50d4a2d4b5c8c7782840a64b144b9",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "generar-fondo": {
+      "computedHash": "0e5b0e41d801aa8d3a02a72ad01c0ee66a1b0dc1cefd508a3852c18397174567",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "generar-video": {
+      "computedHash": "696ac80cd3b5db5383f61f1fe7556ad322b35727608377a3cd573041b09cc238",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "grabar-pieza": {
+      "computedHash": "7327f0f786d676bd3bf0a42e66fd0c6a6bd683882abda48fca952c4637ce4dc0",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "investigar-pieza": {
+      "computedHash": "0a9fa8f283c16ee43f2887e28ffa75abca7d8ae77ba76c01e61f450e17b30ede",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "nuevo-video": {
+      "computedHash": "f467bd0f6b421f6af56a72e15a7ee570c3d6071f668f143029aaeca25518f3e1",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "preparar-entorno": {
+      "computedHash": "4c29e73c35bc969533381b559e8a353a149a02e9a67a3cd07f86d547fadc9725",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "publicar-video": {
+      "computedHash": "7628ced5fbbf97d3f94f811447eb1ccb0e0ec4c605d849439d1d33fe17f57a27",
+      "source": "./skills",
+      "sourceType": "local"
+    },
+    "usar-cli": {
+      "computedHash": "77c97a423cad7d06c4dc6fcc6cf6c16dd1714ebc19c22b6adb224ca519143c8f",
+      "source": "./skills",
+      "sourceType": "local"
+    }
+  },
+  "version": 2
+}
