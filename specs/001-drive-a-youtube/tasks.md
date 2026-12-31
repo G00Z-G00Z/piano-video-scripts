@@ -14,6 +14,7 @@
 - [x] T005 [US4] `background`
 - [x] T006 Guía de Google (`docs/google.md`)
 - [x] T011 Fijar la CLI de video en `v0.3.0` (`README.md`, `adapters/video_cli.py`)
+- [x] T012 Subir la versión fijada a `v0.4.0`, que genera la miniatura
 
 ## Con tu ayuda
 

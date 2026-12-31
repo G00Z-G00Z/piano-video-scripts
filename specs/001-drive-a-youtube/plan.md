@@ -5,7 +5,7 @@
 ## Contexto técnico
 
 - Python 3.12 con `uv`; se corre con `uv run piano-scripts ...` desde el repo. Sin Docker propio: el video lo hace `piano-video`, que ya usa Docker.
-- CLI de video fijada en la etiqueta `v0.3.0` de piano-video-pipeline (instrucciones y mensaje de error). El código no comprueba la versión instalada.
+- CLI de video fijada en la etiqueta `v0.4.0` de piano-video-pipeline (instrucciones y mensaje de error). El código no comprueba la versión instalada.
 - Cliente oficial de Google para Drive y YouTube; Pillow para fondos.
 - Los TOML se leen con `pydantic-settings` (capas: `--privacy`, pieza, canal) y los valores se validan en un modelo de `pydantic`. No se leen variables de entorno.
 - Registro de subidas en `output/<pieza>/uploads.json`, por hash del archivo y destino. Sin base de datos.

@@ -5,10 +5,10 @@ Aquí corro mi canal de piano: bajo mis grabaciones de Drive, genero el video co
 ## Preparar (una vez)
 
 ```bash
-uv tool install "git+https://github.com/G00Z-G00Z/piano-video-pipeline@v0.3.0#subdirectory=launcher" && piano-video setup
+uv tool install "git+https://github.com/G00Z-G00Z/piano-video-pipeline@v0.4.0#subdirectory=launcher" && piano-video setup
 ```
 
-Estos scripts usan la versión [v0.3.0](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/main/docs/uso.md#instalar) de la CLI de video. Si ya tienes otra, agrega `--force` al `uv tool install` y repite `piano-video setup`.
+Estos scripts usan la versión [v0.4.0](https://github.com/G00Z-G00Z/piano-video-pipeline/blob/main/docs/uso.md#instalar) de la CLI de video. Si ya tienes otra, agrega `--force` al `uv tool install` y repite `piano-video setup`.
 
 Luego [configura Google](docs/google.md) ([privacidad](docs/privacidad.md)). La CLI de video necesita Docker; este repo, solo `uv`.
 
