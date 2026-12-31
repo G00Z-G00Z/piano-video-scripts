@@ -83,6 +83,33 @@ def _confirm(video: Path, summary: list[str]) -> None:
         raise PublishError("subida cancelada, no se subió nada")
 
 
+def _save_link(piece_dir: Path, url: str) -> None:
+    """Record the video in the piece's publish.toml; an existing link is replaced only on a yes."""
+    try:
+        old = toml_config.youtube_url(piece_dir)
+        if old == url:
+            return
+        if old and not _yes(f"publish.toml ya tiene {old}. ¿Reemplazarlo por {url}? [s/N] "):
+            _warn(f"se dejó el enlace anterior en publish.toml; el video nuevo es {url}")
+            return
+        toml_config.save_youtube_url(piece_dir, url)
+        print(f"enlace guardado en {piece_dir / 'publish.toml'}")
+    except (ScriptsError, OSError, ValueError) as error:
+        _warn(f"el video se subió ({url}), pero no se pudo guardar el enlace: {error}")
+
+
+def _yes(question: str) -> bool:
+    """False without a terminal or an answer."""
+    if not sys.stdin or not sys.stdin.isatty():
+        return False
+    try:
+        answer = input(question)
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return False
+    return answer.strip().casefold() in ("s", "si", "sí")
+
+
 def _auth(args: argparse.Namespace) -> int:
     print(f"ok: permiso guardado en {google.authorize(args.secrets)}")
     return 0
@@ -118,6 +145,8 @@ def _upload(args: argparse.Namespace) -> int:
             piece.publish.thumbnail,
             piece.publish.playlist,
             warn=_warn,
+            current_url=toml_config.youtube_url(piece_dir),
+            save_url=lambda url: _save_link(piece_dir, url),
         )
     else:
         if args.privacy:

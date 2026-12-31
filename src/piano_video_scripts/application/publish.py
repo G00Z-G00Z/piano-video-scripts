@@ -39,7 +39,10 @@ class ToYouTube:
         playlist: str | None = None,
         log: Callable[[str], None] = print,
         warn: Callable[[str], None] = print,
+        current_url: str | None = None,
+        save_url: Callable[[str], None] = lambda _: None,
     ):
+        self.current_url, self.save_url = current_url, save_url
         self.youtube, self.metadata, self.thumbnail = youtube, metadata, thumbnail
         self.playlist, self.log, self.warn = playlist, log, warn
 
@@ -47,6 +50,11 @@ class ToYouTube:
         metadata = self.metadata
         return [
             "destino: YouTube",
+            *(
+                [f"esta pieza ya tiene video: {self.current_url} (se sube otro, ese no se borra)"]
+                if self.current_url
+                else []
+            ),
             f"título: {metadata.title}",
             f"descripción:\n{metadata.description}",
             f"etiquetas: {', '.join(metadata.tags)}",
@@ -71,6 +79,7 @@ class ToYouTube:
             self.warn(f"se pidió {self.metadata.privacy} y YouTube lo dejó como {uploaded.privacy}")
         self._set_thumbnail(uploaded)
         self._add_to_playlist(uploaded)
+        self.save_url(uploaded.url)
 
     def _add_to_playlist(self, uploaded: Uploaded) -> None:
         if not self.playlist_id:
