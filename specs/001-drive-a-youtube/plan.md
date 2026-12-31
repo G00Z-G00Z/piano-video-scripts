@@ -20,7 +20,7 @@ flowchart LR
     P -->|render: piano-video| V[output/pieza.mp4]
     V --> R{Edu revisa}
     R -->|upload, confirma| Dv[Drive: videos]
-    R -->|upload --to youtube| Y[YouTube privado]
+    R -->|upload --to youtube, confirma| Y[YouTube]
     Dv -.-> N[n8n, después] -.-> Y
 ```
 
@@ -35,6 +35,6 @@ pieces/<pieza>/   piece.toml, narration.toml, publish.toml, score, fondo
 
 ## Google
 
-- Un cliente OAuth de escritorio, publicado *In production*.
+- Un cliente OAuth de escritorio en modo *Testing* con Edu como usuario de prueba: el permiso caduca a los 7 días ([guía](../../docs/google.md)).
 - Alcances: `drive.readonly`, `drive.file` y `youtube` ([spec 002](../002-datos-de-youtube/spec.md)). Falta comprobar qué advertencia muestra Google para `drive.readonly`.
 - Falta confirmar con una subida real que YouTube no bloquea como privados los videos subidos por API.
