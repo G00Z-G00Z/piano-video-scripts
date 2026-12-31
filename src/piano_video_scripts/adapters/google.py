@@ -13,7 +13,7 @@ from piano_video_scripts.domain.errors import ScriptsError
 SCOPES = [
     "https://www.googleapis.com/auth/drive.readonly",  # read the recordings
     "https://www.googleapis.com/auth/drive.file",  # write only what this app creates
-    "https://www.googleapis.com/auth/youtube.upload",  # upload, not read or delete
+    "https://www.googleapis.com/auth/youtube",  # upload and add to playlists (it could also edit and delete)
 ]
 CLIENT_SECRET = "client_secret.json"
 TOKEN = "google-token.json"

@@ -45,6 +45,23 @@ def test_youtube_sends_the_privacy_explicitly(tmp_path):
     assert json.loads(body)["status"] == {"privacyStatus": "private", "selfDeclaredMadeForKids": False}
 
 
+def test_youtube_finds_a_playlist_by_name_in_every_page():
+    first = {"nextPageToken": "n", "items": [{"id": "PL1", "snippet": {"title": "Otra"}}]}
+    second = {"items": [{"id": "PL2", "snippet": {"title": "Clásicos"}}]}
+    adapter, _ = client(YouTube, "youtube", (OK, json.dumps(first)), (OK, json.dumps(second)))
+    assert adapter.find_playlist("clásicos") == "PL2"
+    adapter, _ = client(YouTube, "youtube", (OK, json.dumps(second)))
+    with pytest.raises(PublishError, match="hay: Clásicos"):
+        adapter.find_playlist("Jazz")
+
+
+def test_youtube_adds_the_video_to_the_playlist():
+    adapter, http = client(YouTube, "youtube", (OK, "{}"))
+    adapter.add_to_playlist("PL2", "xyz")
+    snippet = json.loads(http.request_sequence[0][2])["snippet"]
+    assert snippet == {"playlistId": "PL2", "resourceId": {"kind": "youtube#video", "videoId": "xyz"}}
+
+
 def test_googles_reason_reaches_the_user(tmp_path):
     adapter, _ = client(YouTube, "youtube", ({"status": "403"}, error("quotaExceeded")))
     with pytest.raises(PublishError, match="quotaExceeded: nope\n.*cuota"):

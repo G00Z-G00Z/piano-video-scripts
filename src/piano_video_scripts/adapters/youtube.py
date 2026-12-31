@@ -54,7 +54,7 @@ class YouTube:
             send, "YouTube", PublishError, "revisa YouTube Studio antes de repetir: el video pudo haber llegado"
         )
         try:
-            # youtube.upload cannot read the channel later, so show it now
+            # show which channel received it
             if channel := response.get("snippet", {}).get("channelTitle"):
                 self.log(f"canal: {channel}")
             privacy = response.get("status", {}).get("privacyStatus", metadata.privacy)
@@ -71,3 +71,38 @@ class YouTube:
             self.service.thumbnails().set(videoId=video_id, media_body=media).execute(num_retries=google.RETRIES)
 
         google.call(send, "YouTube", PublishError)
+
+    def find_playlist(self, title: str) -> str:
+        """The id of the channel's playlist with that title (case does not matter)."""
+
+        def send():
+            found, page = [], None
+            while True:
+                answer = (
+                    self.service.playlists()
+                    .list(part="snippet", mine=True, maxResults=50, pageToken=page)
+                    .execute(num_retries=google.RETRIES)
+                )
+                found += [(item["id"], item["snippet"]["title"]) for item in answer.get("items", [])]
+                page = answer.get("nextPageToken")
+                if not page:
+                    return found
+
+        playlists = google.call(send, "YouTube", PublishError)
+        wanted = title.strip().casefold()
+        matches = [identifier for identifier, name in playlists if name.strip().casefold() == wanted]
+        if len(matches) == 1:
+            return matches[0]
+        if matches:
+            raise PublishError(f"hay {len(matches)} listas llamadas {title!r}; cambia el nombre de una en YouTube")
+        names = ", ".join(sorted(name for _, name in playlists)) or "ninguna"
+        raise PublishError(f"no hay una lista {title!r} en el canal; hay: {names}. No se subió nada")
+
+    def add_to_playlist(self, playlist_id: str, video_id: str) -> None:
+        body = {"snippet": {"playlistId": playlist_id, "resourceId": {"kind": "youtube#video", "videoId": video_id}}}
+        # no retries: repeating an insert that arrived would list the video twice
+        google.call(
+            lambda: self.service.playlistItems().insert(part="snippet", body=body).execute(),
+            "YouTube",
+            PublishError,
+        )

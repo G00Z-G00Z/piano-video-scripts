@@ -41,6 +41,7 @@ Pruebas: `uv run pytest`.
 - [Subir videos](docs/youtube.md)
 - [Constitución](.specify/memory/constitution.md)
 - [Spec](specs/001-drive-a-youtube/spec.md), [plan](specs/001-drive-a-youtube/plan.md) y [tareas](specs/001-drive-a-youtube/tasks.md)
+- [Datos del video en YouTube](specs/002-datos-de-youtube/spec.md)
 
 ## Licencia
 
