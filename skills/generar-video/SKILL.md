@@ -12,7 +12,7 @@ uv run piano-scripts render <pieza>                # video y miniatura
 ```
 
 - Si no hay estilo acordado, antes usa `elegir-estilo`.
-- El render tarda varios minutos: córrelo en segundo plano. Con GPU NVIDIA o Intel, `piano-video setup --gpu nvidia` una vez y luego `--gpu nvidia`.
+- El render tarda varios minutos: córrelo en segundo plano. Con GPU NVIDIA o Intel, `piano-video setup --gpu nvidia` (o `intel`) una vez y luego el mismo `--gpu` en `render`.
 - Si las manos van por color, revísalas en las vistas previas, sobre todo con `split = "smart"`, que es una estimación. Un pasaje mal se corrige en `piece.toml`:
 
   ```toml

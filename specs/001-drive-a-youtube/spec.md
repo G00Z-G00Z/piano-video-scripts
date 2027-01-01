@@ -65,7 +65,7 @@
 ## Supuestos
 
 - Los videos subidos a Drive van a una carpeta que crea el propio programa (así no necesita permiso sobre todo tu Drive). n8n o tú los toman de ahí.
-- Los guiones se escriben a mano por ahora; después habrá skills para redactarlos.
+- Los guiones se redactan con la skill `escribir-guion` ([spec 003](../003-cambiar-borrar-y-skills/spec.md)) y Edu los aprueba.
 
 ## Fuera de alcance
 

@@ -15,6 +15,7 @@
 - [x] T006 Guía de Google (`docs/google.md`)
 - [x] T011 Fijar la CLI de video en `v0.3.0` (`README.md`, `adapters/video_cli.py`)
 - [x] T012 Subir la versión fijada a `v0.4.0`, que genera la miniatura
+- [x] T013 Subir la versión fijada a `v0.5.0`, que separa las manos sin partitura (`smart`)
 
 ## Con tu ayuda
 
@@ -23,5 +24,5 @@
 
 ## Después
 
-- [ ] T009 Skills para redactar guiones
+- [x] T009 Skills para redactar guiones ([spec 003](../003-cambiar-borrar-y-skills/spec.md))
 - [ ] T010 n8n o rutina de Claude

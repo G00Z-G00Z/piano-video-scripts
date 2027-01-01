@@ -47,7 +47,7 @@ uv run piano-scripts upload ballade --to youtube --dry-run   # ver qué se envia
 uv run piano-scripts upload ballade --to youtube             # pregunta y sube
 ```
 
-Sale **público** y en la lista de `config/publish.toml`. Para revisarlo antes en YouTube, agrega `--privacy private` y luego cambia la visibilidad en Studio.
+Sale **público** y en la lista de `config/publish.toml`. Para revisarlo antes en YouTube, agrega `--privacy private` y luego hazlo público con `uv run piano-scripts update ballade --privacy public` ([detalle](youtube.md#cambiar-o-borrar)).
 
 ## 5. Guardar
 
